@@ -1,0 +1,1 @@
+Couldn't find the requested file /YABBAA_PROJE_DURUMU.md in yabbaa-yabbook/yabbaatoken-web.
