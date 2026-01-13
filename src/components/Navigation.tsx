@@ -45,11 +45,13 @@ export default function Navigation({ currentPage, setCurrentPage, isDark, setIsD
             onClick={() => setCurrentPage('home')}
             className="flex items-center gap-2 sm:gap-3 hover:opacity-80 transition flex-shrink-0"
           >
-            <div className="relative w-14 h-14 rounded-xl bg-gradient-to-br from-orange-500 via-orange-600 to-red-600 shadow-lg flex items-center justify-center overflow-hidden group">
+            <div className="relative w-14 h-14 rounded-xl bg-gradient-to-br from-orange-500 via-orange-600 to-red-600 shadow-lg flex items-center justify-center overflow-hidden group p-1">
               <div className="absolute inset-0 bg-white/10 group-hover:bg-white/20 transition-all duration-300"></div>
-              <div className="w-10 h-10 relative z-10 flex items-center justify-center bg-white rounded-lg">
-                <span className="text-lg font-bold bg-gradient-to-r from-orange-500 to-red-600 bg-clip-text text-transparent">Y</span>
-              </div>
+              <img
+                src="/mt_cat_white-removebg-preview.png"
+                alt="Yabbaa Logo"
+                className="w-full h-full relative z-10 object-contain"
+              />
             </div>
             <h1 className={`hidden sm:block text-lg sm:text-xl font-bold whitespace-nowrap ${isDark ? 'text-white' : 'text-slate-900'}`}>
               Yabbaa Token

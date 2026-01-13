@@ -87,7 +87,7 @@ export default function Home({ onNavigate }: HomeProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             <div className="flex items-center space-x-3">
-              <img src="/MT_cat_white-removebg-preview.png" alt="Yabbaa Logo" className="w-10 h-10" />
+              <img src="/mt_cat_white-removebg-preview.png" alt="Yabbaa Logo" className="w-10 h-10" />
               <span className="text-2xl font-bold text-white">Yabbaa Token</span>
             </div>
             <div className="hidden md:flex items-center space-x-8">
@@ -1001,7 +1001,7 @@ export default function Home({ onNavigate }: HomeProps) {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
             <div>
               <div className="flex items-center space-x-2 mb-4">
-                <img src="/MT_cat_white-removebg-preview.png" alt="YAB Logo" className="w-8 h-8" />
+                <img src="/mt_cat_white-removebg-preview.png" alt="YAB Logo" className="w-8 h-8" />
                 <span className="text-xl font-bold text-white">Yabbaa Token</span>
               </div>
               <p className="text-slate-400 text-sm">
