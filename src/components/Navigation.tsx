@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Moon, Sun, TrendingUp, Leaf, MapPin, Calculator, BookOpen, User, LogOut } from 'lucide-react';
+import { Moon, Sun, TrendingUp, Leaf, MapPin, Calculator, BookOpen, User, LogOut, Coins } from 'lucide-react';
 import WalletConnect from './WalletConnect';
 import LanguageSwitcher from './LanguageSwitcher';
 import AuthModal from './AuthModal';
@@ -44,11 +44,9 @@ export default function Navigation({ currentPage, setCurrentPage, isDark, setIsD
             onClick={() => setCurrentPage('home')}
             className="flex items-center gap-2 hover:opacity-80 transition"
           >
-            <img
-              src="/MT_cat_white-removebg-preview.png"
-              alt="Yabbaa Logo"
-              className={`w-10 h-10 transition-all duration-300 ${isDark ? 'brightness-100' : 'brightness-0 invert'}`}
-            />
+            <div className={`p-2 rounded-lg bg-gradient-to-br from-orange-500 to-red-600 transition-all duration-300`}>
+              <Coins className="w-6 h-6 text-white" />
+            </div>
             <h1 className={`text-xl font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
               Yabbaa Token
             </h1>
