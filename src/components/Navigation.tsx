@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Moon, Sun, TrendingUp, Leaf, MapPin, Calculator, BookOpen, User, LogOut, Coins } from 'lucide-react';
+import { Moon, Sun, TrendingUp, Leaf, MapPin, Calculator, BookOpen, User, LogOut, Coins, Rocket, PieChart, ShoppingCart } from 'lucide-react';
 import WalletConnect from './WalletConnect';
 import LanguageSwitcher from './LanguageSwitcher';
 import AuthModal from './AuthModal';
@@ -18,11 +18,11 @@ export default function Navigation({ currentPage, setCurrentPage, isDark, setIsD
   const [showUserMenu, setShowUserMenu] = useState(false);
 
   const navItems = [
+    { id: 'presale', label: 'Presale', icon: ShoppingCart },
     { id: 'dashboard', label: 'Dashboard', icon: TrendingUp },
-    { id: 'impact', label: 'Impact', icon: Leaf },
-    { id: 'calculator', label: 'Calculator', icon: Calculator },
-    { id: 'map', label: 'Map', icon: MapPin },
-    { id: 'blog', label: 'Blog', icon: BookOpen },
+    { id: 'tokenomics', label: 'Tokenomics', icon: PieChart },
+    { id: 'roadmap', label: 'Roadmap', icon: Rocket },
+    { id: 'community', label: 'Community', icon: Users },
   ];
 
   const handleSignOut = async () => {

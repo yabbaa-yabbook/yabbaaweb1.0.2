@@ -8,6 +8,10 @@ import Merchants from './pages/Merchants';
 import Blog from './pages/Blog';
 import MerchantMap from './pages/MerchantMap';
 import ImpactCalculator from './pages/ImpactCalculator';
+import Presale from './pages/Presale';
+import Tokenomics from './pages/Tokenomics';
+import Roadmap from './pages/Roadmap';
+import Community from './pages/Community';
 import Navigation from './components/Navigation';
 import { AuthProvider } from './contexts/AuthContext';
 
@@ -50,6 +54,10 @@ export default function App() {
           {currentPage === 'blog' && <Blog />}
           {currentPage === 'map' && <MerchantMap />}
           {currentPage === 'calculator' && <ImpactCalculator />}
+          {currentPage === 'presale' && <Presale isDark={isDark} />}
+          {currentPage === 'tokenomics' && <Tokenomics isDark={isDark} />}
+          {currentPage === 'roadmap' && <Roadmap isDark={isDark} />}
+          {currentPage === 'community' && <Community isDark={isDark} />}
         </main>
       </div>
     </AuthProvider>
