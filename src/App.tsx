@@ -12,6 +12,9 @@ import Presale from './pages/Presale';
 import Tokenomics from './pages/Tokenomics';
 import Roadmap from './pages/Roadmap';
 import Community from './pages/Community';
+import Team from './pages/Team';
+import TokenAnalytics from './pages/TokenAnalytics';
+import Security from './pages/Security';
 import Navigation from './components/Navigation';
 import { AuthProvider } from './contexts/AuthContext';
 
@@ -51,13 +54,16 @@ export default function App() {
           {currentPage === 'analytics' && <Analytics isDark={isDark} />}
           {currentPage === 'impact' && <ImpactDashboard isDark={isDark} />}
           {currentPage === 'merchants' && <Merchants />}
-          {currentPage === 'blog' && <Blog />}
+          {currentPage === 'blog' && <Blog isDark={isDark} onNavigate={setCurrentPage} />}
           {currentPage === 'map' && <MerchantMap />}
           {currentPage === 'calculator' && <ImpactCalculator />}
           {currentPage === 'presale' && <Presale isDark={isDark} />}
           {currentPage === 'tokenomics' && <Tokenomics isDark={isDark} />}
           {currentPage === 'roadmap' && <Roadmap isDark={isDark} />}
           {currentPage === 'community' && <Community isDark={isDark} />}
+          {currentPage === 'team' && <Team isDark={isDark} onNavigate={setCurrentPage} />}
+          {currentPage === 'token-analytics' && <TokenAnalytics isDark={isDark} onNavigate={setCurrentPage} />}
+          {currentPage === 'security' && <Security isDark={isDark} onNavigate={setCurrentPage} />}
         </main>
       </div>
     </AuthProvider>

@@ -1012,10 +1012,10 @@ export default function Home({ onNavigate }: HomeProps) {
             <div>
               <h4 className="text-white font-semibold mb-4">Product</h4>
               <ul className="space-y-2 text-slate-400 text-sm">
-                <li><button onClick={() => onNavigate?.('dashboard')} className="hover:text-white transition">Dashboard</button></li>
+                <li><button onClick={() => onNavigate?.('presale')} className="hover:text-white transition">Presale</button></li>
                 <li><button onClick={() => onNavigate?.('staking')} className="hover:text-white transition">Staking</button></li>
-                <li><button onClick={() => onNavigate?.('analytics')} className="hover:text-white transition">Analytics</button></li>
-                <li><button onClick={() => setShowWhitepaper(true)} className="hover:text-white transition">Documentation</button></li>
+                <li><button onClick={() => onNavigate?.('token-analytics')} className="hover:text-white transition">Token Analytics</button></li>
+                <li><button onClick={() => onNavigate?.('tokenomics')} className="hover:text-white transition">Tokenomics</button></li>
               </ul>
             </div>
 
@@ -1023,19 +1023,19 @@ export default function Home({ onNavigate }: HomeProps) {
               <h4 className="text-white font-semibold mb-4">Resources</h4>
               <ul className="space-y-2 text-slate-400 text-sm">
                 <li><button onClick={() => setShowWhitepaper(true)} className="hover:text-white transition">Whitepaper</button></li>
-                <li><a href="https://polygonscan.com" target="_blank" rel="noopener noreferrer" className="hover:text-white transition">Audit Report</a></li>
+                <li><button onClick={() => onNavigate?.('security')} className="hover:text-white transition">Security & Audits</button></li>
                 <li><button onClick={() => setShowBrandKit(true)} className="hover:text-white transition">Brand Kit</button></li>
-                <li><button onClick={() => onNavigate?.('blog')} className="hover:text-white transition">Blog</button></li>
+                <li><button onClick={() => onNavigate?.('blog')} className="hover:text-white transition">Blog & News</button></li>
               </ul>
             </div>
 
             <div>
-              <h4 className="text-white font-semibold mb-4">Community</h4>
+              <h4 className="text-white font-semibold mb-4">Company</h4>
               <ul className="space-y-2 text-slate-400 text-sm">
-                <li><a href="https://x.com/YabbaaToken" target="_blank" rel="noopener noreferrer" className="hover:text-white transition">Twitter</a></li>
-                <li><a href="https://t.me/yabbaatoken" target="_blank" rel="noopener noreferrer" className="hover:text-white transition">Telegram</a></li>
-                <li><a href="https://instagram.com/yabbaatoken" target="_blank" rel="noopener noreferrer" className="hover:text-white transition">Instagram</a></li>
-                <li><a href="https://www.linkedin.com/in/yabbaatoken-yabbaatoken-a798283a1" target="_blank" rel="noopener noreferrer" className="hover:text-white transition">LinkedIn</a></li>
+                <li><button onClick={() => onNavigate?.('team')} className="hover:text-white transition">Team</button></li>
+                <li><button onClick={() => onNavigate?.('roadmap')} className="hover:text-white transition">Roadmap</button></li>
+                <li><button onClick={() => onNavigate?.('community')} className="hover:text-white transition">Community</button></li>
+                <li><button onClick={() => setShowContact(true)} className="hover:text-white transition">Contact Us</button></li>
               </ul>
             </div>
           </div>
