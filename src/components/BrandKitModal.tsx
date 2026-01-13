@@ -23,8 +23,8 @@ export default function BrandKitModal({ isOpen, onClose }: BrandKitModalProps) {
   ];
 
   const logos = [
-    { name: 'Full Logo (PNG)', file: 'MT_cat_white-removebg-preview.png', size: 'Vector', type: 'PNG' },
-    { name: 'Logo Icon Only', file: 'MT_cat_white-removebg-preview.png', size: 'Vector', type: 'PNG' },
+    { name: 'Full Logo (PNG)', file: 'mt_cat_white-removebg-preview.png', size: 'Vector', type: 'PNG' },
+    { name: 'Logo Icon Only', file: 'mt_cat_white-removebg-preview.png', size: 'Vector', type: 'PNG' },
   ];
 
   const typography = [
@@ -220,7 +220,7 @@ export default function BrandKitModal({ isOpen, onClose }: BrandKitModalProps) {
         <div className="p-6 border-t border-slate-700 bg-slate-900/50">
           <div className="flex flex-col sm:flex-row gap-3">
             <button
-              onClick={() => window.open('/MT_cat_white-removebg-preview.png', '_blank')}
+              onClick={() => window.open('/mt_cat_white-removebg-preview.png', '_blank')}
               className="flex-1 bg-gradient-to-r from-orange-500 to-red-600 text-white px-6 py-3 rounded-lg font-semibold hover:from-orange-600 hover:to-red-700 transition flex items-center justify-center gap-2"
             >
               <Download className="w-5 h-5" />
