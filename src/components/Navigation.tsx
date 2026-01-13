@@ -39,26 +39,24 @@ export default function Navigation({ currentPage, setCurrentPage, isDark, setIsD
         ? 'bg-slate-900/95 border-slate-800'
         : 'bg-white/95 border-slate-200'
     } border-b backdrop-blur-sm`}>
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex justify-between items-center h-20 gap-2 sm:gap-4">
           <button
             onClick={() => setCurrentPage('home')}
-            className="flex items-center gap-3 hover:opacity-80 transition"
+            className="flex items-center gap-2 sm:gap-3 hover:opacity-80 transition flex-shrink-0"
           >
-            <div className="relative w-12 h-12 rounded-xl bg-gradient-to-br from-orange-500 via-orange-600 to-red-600 shadow-lg flex items-center justify-center overflow-hidden group">
+            <div className="relative w-14 h-14 rounded-xl bg-gradient-to-br from-orange-500 via-orange-600 to-red-600 shadow-lg flex items-center justify-center overflow-hidden group">
               <div className="absolute inset-0 bg-white/10 group-hover:bg-white/20 transition-all duration-300"></div>
-              <img
-                src="/MT_cat_white-removebg-preview.png"
-                alt="Yabbaa Logo"
-                className="w-10 h-10 relative z-10 object-contain"
-              />
+              <div className="w-10 h-10 relative z-10 flex items-center justify-center bg-white rounded-lg">
+                <span className="text-lg font-bold bg-gradient-to-r from-orange-500 to-red-600 bg-clip-text text-transparent">Y</span>
+              </div>
             </div>
-            <h1 className={`text-xl font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
+            <h1 className={`hidden sm:block text-lg sm:text-xl font-bold whitespace-nowrap ${isDark ? 'text-white' : 'text-slate-900'}`}>
               Yabbaa Token
             </h1>
           </button>
 
-          <div className="hidden sm:flex items-center gap-1">
+          <div className="hidden md:flex items-center gap-0.5 lg:gap-2">
             {navItems.map((item) => {
               const Icon = item.icon;
               const isActive = currentPage === item.id;
@@ -66,7 +64,7 @@ export default function Navigation({ currentPage, setCurrentPage, isDark, setIsD
                 <button
                   key={item.id}
                   onClick={() => setCurrentPage(item.id)}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all duration-200 ${
+                  className={`flex items-center gap-1.5 px-3 lg:px-4 py-2 rounded-lg transition-all duration-200 text-xs lg:text-sm whitespace-nowrap ${
                     isActive
                       ? isDark
                         ? 'bg-green-600/20 text-green-400'
@@ -77,27 +75,27 @@ export default function Navigation({ currentPage, setCurrentPage, isDark, setIsD
                   }`}
                 >
                   <Icon className="w-4 h-4" />
-                  <span className="text-sm font-medium">{item.label}</span>
+                  <span className="font-medium">{item.label}</span>
                 </button>
               );
             })}
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <LanguageSwitcher />
 
             {user ? (
               <div className="relative">
                 <button
                   onClick={() => setShowUserMenu(!showUserMenu)}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all ${
+                  className={`flex items-center gap-2 px-2.5 sm:px-4 py-2 rounded-lg transition-all text-sm ${
                     isDark
                       ? 'bg-slate-800 text-white hover:bg-slate-700'
                       : 'bg-slate-200 text-slate-900 hover:bg-slate-300'
                   }`}
                 >
-                  <User className="w-5 h-5" />
-                  <span className="text-sm font-medium">{profile?.username || 'User'}</span>
+                  <User className="w-4 h-4 lg:w-5 lg:h-5" />
+                  <span className="hidden sm:inline font-medium">{profile?.username || 'User'}</span>
                 </button>
 
                 {showUserMenu && (
@@ -126,7 +124,7 @@ export default function Navigation({ currentPage, setCurrentPage, isDark, setIsD
             ) : (
               <button
                 onClick={() => setShowAuthModal(true)}
-                className="bg-gradient-to-r from-orange-500 to-red-600 text-white px-4 py-2 rounded-lg font-semibold hover:from-orange-600 hover:to-red-700 transition-all"
+                className="bg-gradient-to-r from-orange-500 to-red-600 text-white px-3 sm:px-4 py-2 rounded-lg font-semibold text-sm hover:from-orange-600 hover:to-red-700 transition-all whitespace-nowrap"
               >
                 Giriş Yap
               </button>
