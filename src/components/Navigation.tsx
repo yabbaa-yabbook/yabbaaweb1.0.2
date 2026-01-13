@@ -42,10 +42,20 @@ export default function Navigation({ currentPage, setCurrentPage, isDark, setIsD
         <div className="flex justify-between items-center h-16">
           <button
             onClick={() => setCurrentPage('home')}
-            className="flex items-center gap-2 hover:opacity-80 transition"
+            className="flex items-center gap-3 hover:opacity-80 transition"
           >
-            <div className={`p-2 rounded-lg bg-gradient-to-br from-orange-500 to-red-600 transition-all duration-300`}>
-              <Coins className="w-6 h-6 text-white" />
+            <div className="relative w-12 h-12 rounded-xl bg-gradient-to-br from-orange-500 via-orange-600 to-red-600 shadow-lg flex items-center justify-center overflow-hidden">
+              <img
+                src="/MT_cat_white-removebg-preview.png"
+                alt="Yabbaa Logo"
+                className="w-10 h-10 object-contain"
+                onError={(e) => {
+                  e.currentTarget.style.display = 'none';
+                  const fallback = e.currentTarget.nextElementSibling as HTMLElement;
+                  if (fallback) fallback.classList.remove('hidden');
+                }}
+              />
+              <Coins className="w-7 h-7 text-white hidden" strokeWidth={2.5} />
             </div>
             <h1 className={`text-xl font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
               Yabbaa Token
