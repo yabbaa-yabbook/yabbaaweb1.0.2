@@ -46,20 +46,11 @@ export default function Navigation({ currentPage, setCurrentPage, isDark, setIsD
           >
             <div className="relative w-12 h-12 rounded-xl bg-gradient-to-br from-orange-500 via-orange-600 to-red-600 shadow-lg flex items-center justify-center overflow-hidden group">
               <div className="absolute inset-0 bg-white/10 group-hover:bg-white/20 transition-all duration-300"></div>
-              <svg viewBox="0 0 100 100" className="w-9 h-9 relative z-10">
-                <text
-                  x="50"
-                  y="70"
-                  fontSize="60"
-                  fontWeight="900"
-                  fill="white"
-                  textAnchor="middle"
-                  fontFamily="system-ui, -apple-system, sans-serif"
-                  style={{ letterSpacing: '-4px' }}
-                >
-                  YAB
-                </text>
-              </svg>
+              <img
+                src="/MT_cat_white-removebg-preview.png"
+                alt="Yabbaa Logo"
+                className="w-10 h-10 relative z-10 object-contain"
+              />
             </div>
             <h1 className={`text-xl font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
               Yabbaa Token
