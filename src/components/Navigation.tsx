@@ -44,18 +44,22 @@ export default function Navigation({ currentPage, setCurrentPage, isDark, setIsD
             onClick={() => setCurrentPage('home')}
             className="flex items-center gap-3 hover:opacity-80 transition"
           >
-            <div className="relative w-12 h-12 rounded-xl bg-gradient-to-br from-orange-500 via-orange-600 to-red-600 shadow-lg flex items-center justify-center overflow-hidden">
-              <img
-                src="/MT_cat_white-removebg-preview.png"
-                alt="Yabbaa Logo"
-                className="w-10 h-10 object-contain"
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none';
-                  const fallback = e.currentTarget.nextElementSibling as HTMLElement;
-                  if (fallback) fallback.classList.remove('hidden');
-                }}
-              />
-              <Coins className="w-7 h-7 text-white hidden" strokeWidth={2.5} />
+            <div className="relative w-12 h-12 rounded-xl bg-gradient-to-br from-orange-500 via-orange-600 to-red-600 shadow-lg flex items-center justify-center overflow-hidden group">
+              <div className="absolute inset-0 bg-white/10 group-hover:bg-white/20 transition-all duration-300"></div>
+              <svg viewBox="0 0 100 100" className="w-9 h-9 relative z-10">
+                <text
+                  x="50"
+                  y="70"
+                  fontSize="60"
+                  fontWeight="900"
+                  fill="white"
+                  textAnchor="middle"
+                  fontFamily="system-ui, -apple-system, sans-serif"
+                  style={{ letterSpacing: '-4px' }}
+                >
+                  YAB
+                </text>
+              </svg>
             </div>
             <h1 className={`text-xl font-bold ${isDark ? 'text-white' : 'text-slate-900'}`}>
               Yabbaa Token
