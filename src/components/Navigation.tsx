@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Moon, Sun, TrendingUp, Leaf, MapPin, Calculator, BookOpen, User, LogOut, Coins, Rocket, PieChart, ShoppingCart } from 'lucide-react';
+import { Moon, Sun, TrendingUp, Leaf, MapPin, Calculator, BookOpen, User, LogOut, Coins, Rocket, PieChart, ShoppingCart, Lock, Users } from 'lucide-react';
 import WalletConnect from './WalletConnect';
 import LanguageSwitcher from './LanguageSwitcher';
 import AuthModal from './AuthModal';
@@ -20,6 +20,7 @@ export default function Navigation({ currentPage, setCurrentPage, isDark, setIsD
   const navItems = [
     { id: 'presale', label: 'Presale', icon: ShoppingCart },
     { id: 'dashboard', label: 'Dashboard', icon: TrendingUp },
+    { id: 'staking', label: 'Staking', icon: Lock },
     { id: 'tokenomics', label: 'Tokenomics', icon: PieChart },
     { id: 'roadmap', label: 'Roadmap', icon: Rocket },
     { id: 'community', label: 'Community', icon: Users },
