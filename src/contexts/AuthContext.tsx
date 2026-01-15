@@ -13,6 +13,7 @@ interface UserProfile {
   member_since: string;
   is_merchant: boolean;
   merchant_id: string | null;
+  is_admin: boolean;
 }
 
 interface AuthContextType {

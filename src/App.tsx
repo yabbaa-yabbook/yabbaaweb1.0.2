@@ -15,6 +15,7 @@ import Community from './pages/Community';
 import Team from './pages/Team';
 import TokenAnalytics from './pages/TokenAnalytics';
 import Security from './pages/Security';
+import Admin from './pages/Admin';
 import Navigation from './components/Navigation';
 import { AuthProvider } from './contexts/AuthContext';
 
@@ -64,6 +65,7 @@ export default function App() {
           {currentPage === 'team' && <Team isDark={isDark} onNavigate={setCurrentPage} />}
           {currentPage === 'token-analytics' && <TokenAnalytics isDark={isDark} onNavigate={setCurrentPage} />}
           {currentPage === 'security' && <Security isDark={isDark} onNavigate={setCurrentPage} />}
+          {currentPage === 'admin' && <Admin />}
         </main>
       </div>
     </AuthProvider>

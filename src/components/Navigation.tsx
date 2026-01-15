@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Moon, Sun, TrendingUp, User, LogOut, Rocket, PieChart, ShoppingCart, Lock, Users, BarChart3, Newspaper, Shield, Store } from 'lucide-react';
+import { Moon, Sun, TrendingUp, User, LogOut, Rocket, PieChart, ShoppingCart, Lock, Users, BarChart3, Newspaper, Shield, Store, Settings } from 'lucide-react';
 import WalletConnect from './WalletConnect';
 import LanguageSwitcher from './LanguageSwitcher';
 import AuthModal from './AuthModal';
@@ -114,12 +114,21 @@ export default function Navigation({ currentPage, setCurrentPage, isDark, setIsD
                     <div className="p-2">
                       <WalletConnect isDark={isDark} />
                     </div>
+                    {profile?.is_admin && (
+                      <button
+                        onClick={() => { setCurrentPage('admin'); setShowUserMenu(false); }}
+                        className={`w-full flex items-center gap-2 px-4 py-2 text-sm transition-colors ${isDark ? 'text-amber-400 hover:bg-amber-500/10' : 'text-amber-600 hover:bg-amber-50'}`}
+                      >
+                        <Settings className="w-4 h-4" />
+                        Admin Paneli
+                      </button>
+                    )}
                     <button
                       onClick={handleSignOut}
                       className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-400 hover:bg-red-500/10 transition-colors"
                     >
                       <LogOut className="w-4 h-4" />
-                      Çıkış Yap
+                      Cikis Yap
                     </button>
                   </div>
                 )}
