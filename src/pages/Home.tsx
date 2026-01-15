@@ -108,6 +108,15 @@ export default function Home({ onNavigate }: HomeProps) {
                 <Lock className="w-4 h-4" />
                 {t.nav.startStaking}
               </button>
+              {!user && (
+                <button
+                  onClick={() => setShowAuthModal(true)}
+                  className="bg-gradient-to-r from-green-500 to-emerald-600 text-white px-4 py-2 rounded-lg font-semibold hover:from-green-600 hover:to-emerald-700 transition flex items-center gap-2"
+                >
+                  <LogIn className="w-4 h-4" />
+                  Giriş Yap
+                </button>
+              )}
               <button
                 onClick={handleLaunchApp}
                 className="bg-slate-800 text-white px-6 py-2 rounded-lg font-semibold hover:bg-slate-700 transition border border-slate-700"
@@ -143,15 +152,6 @@ export default function Home({ onNavigate }: HomeProps) {
                 <Lock className="w-5 h-5" />
                 <span>{t.hero.startStaking}</span>
               </button>
-              {!user && (
-                <button
-                  onClick={() => setShowAuthModal(true)}
-                  className="bg-gradient-to-r from-green-500 to-emerald-600 text-white px-8 py-4 rounded-lg font-semibold text-lg hover:from-green-600 hover:to-emerald-700 transition flex items-center space-x-2 shadow-lg hover:shadow-xl transform hover:scale-105"
-                >
-                  <LogIn className="w-5 h-5" />
-                  <span>Giriş Yap</span>
-                </button>
-              )}
               <button
                 onClick={handleLaunchApp}
                 className="bg-slate-800 text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-slate-700 transition flex items-center space-x-2 border border-slate-700"
