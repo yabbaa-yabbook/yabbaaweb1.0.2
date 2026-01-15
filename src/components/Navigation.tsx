@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Moon, Sun, TrendingUp, User, LogOut, Rocket, PieChart, ShoppingCart, Lock, Users, BarChart3, Newspaper, Shield, Store, Settings } from 'lucide-react';
+import { Moon, Sun, TrendingUp, User, LogOut, Rocket, PieChart, ShoppingCart, Lock, Users, BarChart3, Newspaper, Shield, Store, Settings, ChevronDown, FileText, Mail, Info, BookOpen, Palette } from 'lucide-react';
 import WalletConnect from './WalletConnect';
 import LanguageSwitcher from './LanguageSwitcher';
 import AuthModal from './AuthModal';
@@ -16,6 +16,7 @@ export default function Navigation({ currentPage, setCurrentPage, isDark, setIsD
   const { user, profile, signOut } = useAuth();
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const [showContactMenu, setShowContactMenu] = useState(false);
 
   const navItems = [
     { id: 'presale', label: 'Presale', icon: ShoppingCart },
@@ -85,6 +86,129 @@ export default function Navigation({ currentPage, setCurrentPage, isDark, setIsD
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
+            <div className="relative">
+              <button
+                onClick={() => setShowContactMenu(!showContactMenu)}
+                className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-lg transition-all text-xs sm:text-sm font-medium ${
+                  isDark
+                    ? 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }`}
+              >
+                <Info className="w-4 h-4" />
+                <span className="hidden lg:inline">Info</span>
+                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showContactMenu ? 'rotate-180' : ''}`} />
+              </button>
+
+              {showContactMenu && (
+                <div className={`absolute right-0 mt-2 w-56 rounded-lg shadow-xl border overflow-hidden ${
+                  isDark ? 'bg-slate-800 border-slate-700' : 'bg-white border-slate-200'
+                }`}>
+                  <button
+                    onClick={() => {
+                      setCurrentPage('home');
+                      setShowContactMenu(false);
+                      setTimeout(() => {
+                        const contactBtn = document.querySelector('[data-contact]') as HTMLButtonElement;
+                        contactBtn?.click();
+                      }, 100);
+                    }}
+                    className={`w-full flex items-center gap-3 px-4 py-3 text-sm transition-colors ${
+                      isDark ? 'hover:bg-slate-700 text-slate-200' : 'hover:bg-slate-50 text-slate-700'
+                    }`}
+                  >
+                    <Mail className="w-4 h-4 text-orange-500" />
+                    <span>Contact Us</span>
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setCurrentPage('home');
+                      setShowContactMenu(false);
+                      setTimeout(() => {
+                        const privacyBtn = document.querySelector('[data-privacy-policy]') as HTMLButtonElement;
+                        privacyBtn?.click();
+                      }, 100);
+                    }}
+                    className={`w-full flex items-center gap-3 px-4 py-3 text-sm transition-colors ${
+                      isDark ? 'hover:bg-slate-700 text-slate-200' : 'hover:bg-slate-50 text-slate-700'
+                    }`}
+                  >
+                    <Shield className="w-4 h-4 text-blue-500" />
+                    <span>Privacy Policy</span>
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setCurrentPage('home');
+                      setShowContactMenu(false);
+                      setTimeout(() => {
+                        const termsBtn = document.querySelector('[data-terms]') as HTMLButtonElement;
+                        termsBtn?.click();
+                      }, 100);
+                    }}
+                    className={`w-full flex items-center gap-3 px-4 py-3 text-sm transition-colors ${
+                      isDark ? 'hover:bg-slate-700 text-slate-200' : 'hover:bg-slate-50 text-slate-700'
+                    }`}
+                  >
+                    <FileText className="w-4 h-4 text-green-500" />
+                    <span>Terms of Use</span>
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setCurrentPage('home');
+                      setShowContactMenu(false);
+                      setTimeout(() => {
+                        const cookieBtn = document.querySelector('[data-cookie]') as HTMLButtonElement;
+                        cookieBtn?.click();
+                      }, 100);
+                    }}
+                    className={`w-full flex items-center gap-3 px-4 py-3 text-sm transition-colors ${
+                      isDark ? 'hover:bg-slate-700 text-slate-200' : 'hover:bg-slate-50 text-slate-700'
+                    }`}
+                  >
+                    <Info className="w-4 h-4 text-purple-500" />
+                    <span>Cookie Policy</span>
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setCurrentPage('home');
+                      setShowContactMenu(false);
+                      setTimeout(() => {
+                        const whitepaperBtn = document.querySelector('[data-whitepaper]') as HTMLButtonElement;
+                        whitepaperBtn?.click();
+                      }, 100);
+                    }}
+                    className={`w-full flex items-center gap-3 px-4 py-3 text-sm transition-colors ${
+                      isDark ? 'hover:bg-slate-700 text-slate-200' : 'hover:bg-slate-50 text-slate-700'
+                    }`}
+                  >
+                    <BookOpen className="w-4 h-4 text-yellow-500" />
+                    <span>Whitepaper</span>
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setCurrentPage('home');
+                      setShowContactMenu(false);
+                      setTimeout(() => {
+                        const brandBtn = document.querySelector('[data-brand-kit]') as HTMLButtonElement;
+                        brandBtn?.click();
+                      }, 100);
+                    }}
+                    className={`w-full flex items-center gap-3 px-4 py-3 text-sm transition-colors ${
+                      isDark ? 'hover:bg-slate-700 text-slate-200' : 'hover:bg-slate-50 text-slate-700'
+                    }`}
+                  >
+                    <Palette className="w-4 h-4 text-pink-500" />
+                    <span>Brand Kit</span>
+                  </button>
+                </div>
+              )}
+            </div>
+
             <LanguageSwitcher />
 
             {user ? (

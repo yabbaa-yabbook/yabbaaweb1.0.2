@@ -1036,9 +1036,9 @@ export default function Home({ onNavigate }: HomeProps) {
             <div>
               <h4 className="text-white font-semibold mb-4">Resources</h4>
               <ul className="space-y-2 text-slate-400 text-sm">
-                <li><button onClick={() => setShowWhitepaper(true)} className="hover:text-white transition">Whitepaper</button></li>
+                <li><button onClick={() => setShowWhitepaper(true)} data-whitepaper className="hover:text-white transition">Whitepaper</button></li>
                 <li><button onClick={() => onNavigate?.('security')} className="hover:text-white transition">Security & Audits</button></li>
-                <li><button onClick={() => setShowBrandKit(true)} className="hover:text-white transition">Brand Kit</button></li>
+                <li><button onClick={() => setShowBrandKit(true)} data-brand-kit className="hover:text-white transition">Brand Kit</button></li>
                 <li><button onClick={() => onNavigate?.('blog')} className="hover:text-white transition">Blog & News</button></li>
               </ul>
             </div>
@@ -1059,10 +1059,10 @@ export default function Home({ onNavigate }: HomeProps) {
               © 2024 Yabbaa Token. All rights reserved.
             </p>
             <div className="flex space-x-6 text-slate-500 text-sm">
-              <button onClick={() => setShowPrivacyPolicy(true)} className="hover:text-white transition">Privacy Policy</button>
-              <button onClick={() => setShowTermsOfUse(true)} className="hover:text-white transition">Terms of Use</button>
-              <button onClick={() => setShowCookiePolicy(true)} className="hover:text-white transition">Cookie Policy</button>
-              <button onClick={() => setShowContact(true)} className="hover:text-white transition">Contact</button>
+              <button onClick={() => setShowPrivacyPolicy(true)} data-privacy-policy className="hover:text-white transition">Privacy Policy</button>
+              <button onClick={() => setShowTermsOfUse(true)} data-terms className="hover:text-white transition">Terms of Use</button>
+              <button onClick={() => setShowCookiePolicy(true)} data-cookie className="hover:text-white transition">Cookie Policy</button>
+              <button onClick={() => setShowContact(true)} data-contact className="hover:text-white transition">Contact</button>
               <button onClick={() => onNavigate?.('admin-login')} className="hover:text-amber-400 transition flex items-center gap-1">
                 <Shield className="w-3 h-3" />
                 Admin
