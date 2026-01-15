@@ -16,6 +16,7 @@ import Team from './pages/Team';
 import TokenAnalytics from './pages/TokenAnalytics';
 import Security from './pages/Security';
 import Admin from './pages/Admin';
+import AdminLogin from './pages/AdminLogin';
 import Navigation from './components/Navigation';
 import { AuthProvider } from './contexts/AuthContext';
 
@@ -35,6 +36,14 @@ export default function App() {
     return (
       <AuthProvider>
         <Home onNavigate={setCurrentPage} />
+      </AuthProvider>
+    );
+  }
+
+  if (currentPage === 'admin-login') {
+    return (
+      <AuthProvider>
+        <AdminLogin onNavigate={setCurrentPage} />
       </AuthProvider>
     );
   }

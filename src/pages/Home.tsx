@@ -1,15 +1,17 @@
 import { useState, useEffect } from 'react';
-import { ArrowRight, FileText, Download, Leaf, Heart, Store, Globe, Waves, Wind, Lock, ArrowUp, Mail, CheckCircle2, ChevronDown, Shield, Network, Zap, Target, Smartphone, TrendingUp, Rocket, Users } from 'lucide-react';
+import { ArrowRight, FileText, Download, Leaf, Heart, Store, Globe, Waves, Wind, Lock, ArrowUp, Mail, CheckCircle2, ChevronDown, Shield, Network, Zap, Target, Smartphone, TrendingUp, Rocket, Users, LogIn } from 'lucide-react';
 import WhitepaperModal from '../components/WhitepaperModal';
 import PrivacyPolicyModal from '../components/PrivacyPolicyModal';
 import TermsOfUseModal from '../components/TermsOfUseModal';
 import BrandKitModal from '../components/BrandKitModal';
 import CookiePolicyModal from '../components/CookiePolicyModal';
 import ContactModal from '../components/ContactModal';
+import AuthModal from '../components/AuthModal';
 import LiveCounter from '../components/LiveCounter';
 import LanguageSwitcher from '../components/LanguageSwitcher';
 import { useIntersectionObserver } from '../hooks/useIntersectionObserver';
 import { useLanguage } from '../contexts/LanguageContext';
+import { useAuth } from '../contexts/AuthContext';
 
 interface HomeProps {
   onNavigate?: (page: string) => void;
@@ -17,12 +19,14 @@ interface HomeProps {
 
 export default function Home({ onNavigate }: HomeProps) {
   const { t } = useLanguage();
+  const { user } = useAuth();
   const [showWhitepaper, setShowWhitepaper] = useState(false);
   const [showPrivacyPolicy, setShowPrivacyPolicy] = useState(false);
   const [showTermsOfUse, setShowTermsOfUse] = useState(false);
   const [showBrandKit, setShowBrandKit] = useState(false);
   const [showCookiePolicy, setShowCookiePolicy] = useState(false);
   const [showContact, setShowContact] = useState(false);
+  const [showAuthModal, setShowAuthModal] = useState(false);
   const [showScrollTop, setShowScrollTop] = useState(false);
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
@@ -82,6 +86,7 @@ export default function Home({ onNavigate }: HomeProps) {
       <BrandKitModal isOpen={showBrandKit} onClose={() => setShowBrandKit(false)} />
       <CookiePolicyModal isOpen={showCookiePolicy} onClose={() => setShowCookiePolicy(false)} />
       <ContactModal isOpen={showContact} onClose={() => setShowContact(false)} />
+      <AuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} />
     <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900">
       <nav className="fixed top-0 w-full bg-slate-900/80 backdrop-blur-md border-b border-slate-700/50 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -138,6 +143,15 @@ export default function Home({ onNavigate }: HomeProps) {
                 <Lock className="w-5 h-5" />
                 <span>{t.hero.startStaking}</span>
               </button>
+              {!user && (
+                <button
+                  onClick={() => setShowAuthModal(true)}
+                  className="bg-gradient-to-r from-green-500 to-emerald-600 text-white px-8 py-4 rounded-lg font-semibold text-lg hover:from-green-600 hover:to-emerald-700 transition flex items-center space-x-2 shadow-lg hover:shadow-xl transform hover:scale-105"
+                >
+                  <LogIn className="w-5 h-5" />
+                  <span>Giriş Yap</span>
+                </button>
+              )}
               <button
                 onClick={handleLaunchApp}
                 className="bg-slate-800 text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-slate-700 transition flex items-center space-x-2 border border-slate-700"
@@ -1049,6 +1063,10 @@ export default function Home({ onNavigate }: HomeProps) {
               <button onClick={() => setShowTermsOfUse(true)} className="hover:text-white transition">Terms of Use</button>
               <button onClick={() => setShowCookiePolicy(true)} className="hover:text-white transition">Cookie Policy</button>
               <button onClick={() => setShowContact(true)} className="hover:text-white transition">Contact</button>
+              <button onClick={() => onNavigate?.('admin-login')} className="hover:text-amber-400 transition flex items-center gap-1">
+                <Shield className="w-3 h-3" />
+                Admin
+              </button>
             </div>
           </div>
         </div>
