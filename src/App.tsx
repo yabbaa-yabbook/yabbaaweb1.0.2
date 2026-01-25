@@ -1,3 +1,4 @@
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import Home from './pages/Home';
 import Dashboard from './pages/Dashboard';
@@ -18,10 +19,32 @@ import Security from './pages/Security';
 import Admin from './pages/Admin';
 import AdminLogin from './pages/AdminLogin';
 import Exchange from './pages/Exchange';
+import TradingProNew from './pages/TradingProNew';
+import WalletNew from './pages/WalletNew';
+import Portfolios from './pages/Portfolios';
+import History from './pages/History';
+import Leaderboard from './pages/Leaderboard';
+import Alerts from './pages/Alerts';
+import Projects from './pages/Projects';
 import Navigation from './components/Navigation';
-import { AuthProvider } from './contexts/AuthContext';
+import Layout from './components/Layout';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
 
-export default function App() {
+function PrivateRoute({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-slate-900 flex items-center justify-center">
+        <div className="text-white">Yükleniyor...</div>
+      </div>
+    );
+  }
+
+  return user ? <>{children}</> : <Navigate to="/" />;
+}
+
+function MainAppRoutes() {
   const [currentPage, setCurrentPage] = useState('home');
   const [isDark, setIsDark] = useState(true);
 
@@ -34,51 +57,97 @@ export default function App() {
   }, [isDark]);
 
   if (currentPage === 'home') {
-    return (
-      <AuthProvider>
-        <Home onNavigate={setCurrentPage} />
-      </AuthProvider>
-    );
+    return <Home onNavigate={setCurrentPage} />;
   }
 
   if (currentPage === 'admin-login') {
-    return (
-      <AuthProvider>
-        <AdminLogin onNavigate={setCurrentPage} />
-      </AuthProvider>
-    );
+    return <AdminLogin onNavigate={setCurrentPage} />;
   }
 
   return (
-    <AuthProvider>
-      <div className={`min-h-screen transition-colors duration-300 ${isDark ? 'bg-slate-950' : 'bg-gradient-to-br from-slate-50 to-slate-100'}`}>
-        <Navigation
-          currentPage={currentPage}
-          setCurrentPage={setCurrentPage}
-          isDark={isDark}
-          setIsDark={setIsDark}
-        />
+    <div className={`min-h-screen transition-colors duration-300 ${isDark ? 'bg-slate-950' : 'bg-gradient-to-br from-slate-50 to-slate-100'}`}>
+      <Navigation
+        currentPage={currentPage}
+        setCurrentPage={setCurrentPage}
+        isDark={isDark}
+        setIsDark={setIsDark}
+      />
 
-        <main className="pt-20">
-          {currentPage === 'dashboard' && <Dashboard isDark={isDark} onNavigate={setCurrentPage} />}
-          {currentPage === 'staking' && <Staking isDark={isDark} />}
-          {currentPage === 'exchange' && <Exchange onNavigate={setCurrentPage} />}
-          {currentPage === 'analytics' && <Analytics isDark={isDark} />}
-          {currentPage === 'impact' && <ImpactDashboard isDark={isDark} />}
-          {currentPage === 'merchants' && <Merchants />}
-          {currentPage === 'blog' && <Blog isDark={isDark} onNavigate={setCurrentPage} />}
-          {currentPage === 'map' && <MerchantMap />}
-          {currentPage === 'calculator' && <ImpactCalculator />}
-          {currentPage === 'presale' && <Presale isDark={isDark} />}
-          {currentPage === 'tokenomics' && <Tokenomics isDark={isDark} />}
-          {currentPage === 'roadmap' && <Roadmap isDark={isDark} />}
-          {currentPage === 'community' && <Community isDark={isDark} />}
-          {currentPage === 'team' && <Team isDark={isDark} onNavigate={setCurrentPage} />}
-          {currentPage === 'token-analytics' && <TokenAnalytics isDark={isDark} onNavigate={setCurrentPage} />}
-          {currentPage === 'security' && <Security isDark={isDark} onNavigate={setCurrentPage} />}
-          {currentPage === 'admin' && <Admin />}
-        </main>
-      </div>
+      <main className="pt-20">
+        {currentPage === 'dashboard' && <Dashboard isDark={isDark} onNavigate={setCurrentPage} />}
+        {currentPage === 'staking' && <Staking isDark={isDark} />}
+        {currentPage === 'exchange' && <Exchange onNavigate={setCurrentPage} />}
+        {currentPage === 'analytics' && <Analytics isDark={isDark} />}
+        {currentPage === 'impact' && <ImpactDashboard isDark={isDark} />}
+        {currentPage === 'merchants' && <Merchants />}
+        {currentPage === 'blog' && <Blog isDark={isDark} onNavigate={setCurrentPage} />}
+        {currentPage === 'map' && <MerchantMap />}
+        {currentPage === 'calculator' && <ImpactCalculator />}
+        {currentPage === 'presale' && <Presale isDark={isDark} />}
+        {currentPage === 'tokenomics' && <Tokenomics isDark={isDark} />}
+        {currentPage === 'roadmap' && <Roadmap isDark={isDark} />}
+        {currentPage === 'community' && <Community isDark={isDark} />}
+        {currentPage === 'team' && <Team isDark={isDark} onNavigate={setCurrentPage} />}
+        {currentPage === 'token-analytics' && <TokenAnalytics isDark={isDark} onNavigate={setCurrentPage} />}
+        {currentPage === 'security' && <Security isDark={isDark} onNavigate={setCurrentPage} />}
+        {currentPage === 'admin' && <Admin />}
+      </main>
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <Router>
+        <Routes>
+          <Route path="/exchange/*" element={
+            <Routes>
+              <Route path="/" element={
+                <PrivateRoute>
+                  <Layout><TradingProNew /></Layout>
+                </PrivateRoute>
+              } />
+              <Route path="/trading" element={
+                <PrivateRoute>
+                  <Layout><TradingProNew /></Layout>
+                </PrivateRoute>
+              } />
+              <Route path="/wallet" element={
+                <PrivateRoute>
+                  <Layout><WalletNew /></Layout>
+                </PrivateRoute>
+              } />
+              <Route path="/portfolios" element={
+                <PrivateRoute>
+                  <Layout><Portfolios /></Layout>
+                </PrivateRoute>
+              } />
+              <Route path="/leaderboard" element={
+                <PrivateRoute>
+                  <Layout><Leaderboard /></Layout>
+                </PrivateRoute>
+              } />
+              <Route path="/alerts" element={
+                <PrivateRoute>
+                  <Layout><Alerts /></Layout>
+                </PrivateRoute>
+              } />
+              <Route path="/history" element={
+                <PrivateRoute>
+                  <Layout><History /></Layout>
+                </PrivateRoute>
+              } />
+              <Route path="/projects" element={
+                <PrivateRoute>
+                  <Layout><Projects /></Layout>
+                </PrivateRoute>
+              } />
+            </Routes>
+          } />
+          <Route path="/*" element={<MainAppRoutes />} />
+        </Routes>
+      </Router>
     </AuthProvider>
   );
 }

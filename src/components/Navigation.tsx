@@ -20,6 +20,7 @@ export default function Navigation({ currentPage, setCurrentPage, isDark, setIsD
 
   const navItems = [
     { id: 'presale', label: 'Presale', icon: ShoppingCart },
+    { id: 'exchange', label: 'Exchange', icon: TrendingUp },
     { id: 'merchants', label: 'Isletmeler', icon: Store },
     { id: 'token-analytics', label: 'Analytics', icon: BarChart3 },
     { id: 'staking', label: 'Staking', icon: Lock },
@@ -67,7 +68,13 @@ export default function Navigation({ currentPage, setCurrentPage, isDark, setIsD
               return (
                 <button
                   key={item.id}
-                  onClick={() => setCurrentPage(item.id)}
+                  onClick={() => {
+                    if (item.id === 'exchange') {
+                      window.location.href = '/exchange';
+                    } else {
+                      setCurrentPage(item.id);
+                    }
+                  }}
                   className={`flex items-center gap-1.5 px-3 lg:px-4 py-2 rounded-lg transition-all duration-200 text-xs lg:text-sm whitespace-nowrap ${
                     isActive
                       ? isDark
