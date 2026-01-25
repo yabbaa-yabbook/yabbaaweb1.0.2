@@ -96,7 +96,11 @@ export default function Home({ onNavigate }: HomeProps) {
       <BrandKitModal isOpen={showBrandKit} onClose={() => setShowBrandKit(false)} />
       <CookiePolicyModal isOpen={showCookiePolicy} onClose={() => setShowCookiePolicy(false)} />
       <ContactModal isOpen={showContact} onClose={() => setShowContact(false)} />
-      <AuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} />
+      <AuthModal
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        onSuccess={() => navigate('/exchange')}
+      />
     <div className="min-h-screen bg-gradient-to-b from-slate-900 via-slate-800 to-slate-900">
       <nav className="fixed top-0 w-full bg-slate-900/80 backdrop-blur-md border-b border-slate-700/50 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

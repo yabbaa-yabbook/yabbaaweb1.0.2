@@ -46,6 +46,39 @@ class TradingService {
     return data;
   }
 
+  async getOrCreateSimulatedWallet(userId: string) {
+    let wallet = await this.getSimulatedWallet(userId);
+
+    if (!wallet) {
+      const { data: newWallet, error: walletError } = await supabase
+        .from('wallets')
+        .insert({
+          user_id: userId,
+          wallet_type: 'simulated',
+          balance_usd: 10000,
+        })
+        .select()
+        .single();
+
+      if (walletError) throw walletError;
+      wallet = newWallet;
+
+      const { error: balanceError } = await supabase
+        .from('balances')
+        .insert({
+          wallet_id: wallet.id,
+          user_id: userId,
+          symbol: 'USDT',
+          amount: 10000,
+          locked: 0,
+        });
+
+      if (balanceError) throw balanceError;
+    }
+
+    return wallet;
+  }
+
   async getBalances(walletId: string): Promise<Balance[]> {
     const { data, error } = await supabase
       .from('balances')

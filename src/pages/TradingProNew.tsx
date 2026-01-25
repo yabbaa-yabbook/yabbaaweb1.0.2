@@ -41,16 +41,14 @@ export default function TradingProNew() {
 
   const initializeData = async () => {
     try {
-      const wallet = await tradingService.getSimulatedWallet(user!.id);
-      if (wallet) {
-        setWalletId(wallet.id);
-        await Promise.all([
-          loadTickers(),
-          loadBalances(wallet.id),
-          loadOrders(wallet.id),
-          loadTrades(wallet.id),
-        ]);
-      }
+      const wallet = await tradingService.getOrCreateSimulatedWallet(user!.id);
+      setWalletId(wallet.id);
+      await Promise.all([
+        loadTickers(),
+        loadBalances(wallet.id),
+        loadOrders(wallet.id),
+        loadTrades(wallet.id),
+      ]);
     } catch (error) {
       console.error('Failed to initialize:', error);
     } finally {

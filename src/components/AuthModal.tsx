@@ -7,9 +7,10 @@ interface AuthModalProps {
   isOpen: boolean;
   onClose: () => void;
   defaultMode?: 'login' | 'register';
+  onSuccess?: () => void;
 }
 
-export default function AuthModal({ isOpen, onClose, defaultMode = 'login' }: AuthModalProps) {
+export default function AuthModal({ isOpen, onClose, defaultMode = 'login', onSuccess }: AuthModalProps) {
   const [mode, setMode] = useState<'login' | 'register'>(defaultMode);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -31,6 +32,7 @@ export default function AuthModal({ isOpen, onClose, defaultMode = 'login' }: Au
           setError(error.message || 'Giriş başarısız');
         } else {
           onClose();
+          onSuccess?.();
         }
       } else {
         if (!username.trim()) {
@@ -44,6 +46,7 @@ export default function AuthModal({ isOpen, onClose, defaultMode = 'login' }: Au
           setError(error.message || 'Kayıt başarısız');
         } else {
           onClose();
+          onSuccess?.();
         }
       }
     } catch (err: any) {
