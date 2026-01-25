@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { ArrowRight, FileText, Download, Leaf, Heart, Store, Globe, Waves, Wind, Lock, ArrowUp, Mail, CheckCircle2, ChevronDown, Shield, Network, Zap, Target, Smartphone, TrendingUp, Rocket, Users, LogIn, ArrowDownUp } from 'lucide-react';
 import WhitepaperModal from '../components/WhitepaperModal';
 import PrivacyPolicyModal from '../components/PrivacyPolicyModal';
@@ -20,6 +21,7 @@ interface HomeProps {
 export default function Home({ onNavigate }: HomeProps) {
   const { t } = useLanguage();
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [showWhitepaper, setShowWhitepaper] = useState(false);
   const [showPrivacyPolicy, setShowPrivacyPolicy] = useState(false);
   const [showTermsOfUse, setShowTermsOfUse] = useState(false);
@@ -72,8 +74,10 @@ export default function Home({ onNavigate }: HomeProps) {
   };
 
   const handleExchange = () => {
-    if (onNavigate) {
-      onNavigate('exchange');
+    if (user) {
+      navigate('/exchange');
+    } else {
+      setShowAuthModal(true);
     }
   };
 

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Moon, Sun, TrendingUp, User, LogOut, Rocket, PieChart, ShoppingCart, Lock, Users, BarChart3, Newspaper, Shield, Store, Settings, ChevronDown, FileText, Mail, Info, BookOpen, Palette } from 'lucide-react';
 import WalletConnect from './WalletConnect';
 import LanguageSwitcher from './LanguageSwitcher';
@@ -14,6 +15,7 @@ interface NavigationProps {
 
 export default function Navigation({ currentPage, setCurrentPage, isDark, setIsDark }: NavigationProps) {
   const { user, profile, signOut } = useAuth();
+  const navigate = useNavigate();
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showContactMenu, setShowContactMenu] = useState(false);
@@ -70,7 +72,11 @@ export default function Navigation({ currentPage, setCurrentPage, isDark, setIsD
                   key={item.id}
                   onClick={() => {
                     if (item.id === 'exchange') {
-                      window.location.href = '/exchange';
+                      if (user) {
+                        navigate('/exchange');
+                      } else {
+                        setShowAuthModal(true);
+                      }
                     } else {
                       setCurrentPage(item.id);
                     }
