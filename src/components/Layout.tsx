@@ -33,7 +33,7 @@ export default function Layout({ children }: LayoutProps) {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center gap-2">
-              <TrendingUp className="w-8 h-8 text-primary-500" />
+              <TrendingUp className="w-8 h-8 text-green-500" />
               <span className="text-xl font-bold text-white">Yabbaa Exchange</span>
             </div>
             <div className="flex items-center gap-2">
@@ -68,7 +68,7 @@ export default function Layout({ children }: LayoutProps) {
                   to={item.path}
                   className={`flex items-center gap-3 px-4 py-3 rounded-lg transition-colors ${
                     isActive
-                      ? 'bg-primary-600 text-white'
+                      ? 'bg-green-600 text-white'
                       : 'text-slate-300 hover:bg-slate-700'
                   }`}
                 >

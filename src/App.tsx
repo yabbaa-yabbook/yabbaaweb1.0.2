@@ -29,6 +29,7 @@ import Projects from './pages/Projects';
 import Navigation from './components/Navigation';
 import Layout from './components/Layout';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { Web3Provider } from './contexts/Web3Context';
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -99,55 +100,56 @@ function MainAppRoutes() {
 export default function App() {
   return (
     <AuthProvider>
-      <Router>
-        <Routes>
-          <Route path="/exchange/*" element={
-            <Routes>
-              <Route path="/" element={
-                <PrivateRoute>
-                  <Layout><TradingProNew /></Layout>
-                </PrivateRoute>
-              } />
-              <Route path="/trading" element={
-                <PrivateRoute>
-                  <Layout><TradingProNew /></Layout>
-                </PrivateRoute>
-              } />
-              <Route path="/wallet" element={
-                <PrivateRoute>
-                  <Layout><WalletNew /></Layout>
-                </PrivateRoute>
-              } />
-              <Route path="/portfolios" element={
-                <PrivateRoute>
-                  <Layout><Portfolios /></Layout>
-                </PrivateRoute>
-              } />
-              <Route path="/leaderboard" element={
-                <PrivateRoute>
-                  <Layout><Leaderboard /></Layout>
-                </PrivateRoute>
-              } />
-              <Route path="/alerts" element={
-                <PrivateRoute>
-                  <Layout><Alerts /></Layout>
-                </PrivateRoute>
-              } />
-              <Route path="/history" element={
-                <PrivateRoute>
-                  <Layout><History /></Layout>
-                </PrivateRoute>
-              } />
-              <Route path="/projects" element={
-                <PrivateRoute>
-                  <Layout><Projects /></Layout>
-                </PrivateRoute>
-              } />
-            </Routes>
-          } />
-          <Route path="/*" element={<MainAppRoutes />} />
-        </Routes>
-      </Router>
+      <Web3Provider>
+        <Router>
+          <Routes>
+            {/* Exchange Routes */}
+            <Route path="/exchange" element={
+              <PrivateRoute>
+                <Layout><TradingProNew /></Layout>
+              </PrivateRoute>
+            } />
+            <Route path="/exchange/trading" element={
+              <PrivateRoute>
+                <Layout><TradingProNew /></Layout>
+              </PrivateRoute>
+            } />
+            <Route path="/exchange/wallet" element={
+              <PrivateRoute>
+                <Layout><WalletNew /></Layout>
+              </PrivateRoute>
+            } />
+            <Route path="/exchange/portfolios" element={
+              <PrivateRoute>
+                <Layout><Portfolios /></Layout>
+              </PrivateRoute>
+            } />
+            <Route path="/exchange/leaderboard" element={
+              <PrivateRoute>
+                <Layout><Leaderboard /></Layout>
+              </PrivateRoute>
+            } />
+            <Route path="/exchange/alerts" element={
+              <PrivateRoute>
+                <Layout><Alerts /></Layout>
+              </PrivateRoute>
+            } />
+            <Route path="/exchange/history" element={
+              <PrivateRoute>
+                <Layout><History /></Layout>
+              </PrivateRoute>
+            } />
+            <Route path="/exchange/projects" element={
+              <PrivateRoute>
+                <Layout><Projects /></Layout>
+              </PrivateRoute>
+            } />
+
+            {/* Main App Routes */}
+            <Route path="/*" element={<MainAppRoutes />} />
+          </Routes>
+        </Router>
+      </Web3Provider>
     </AuthProvider>
   );
 }
