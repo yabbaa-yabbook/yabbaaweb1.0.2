@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { ArrowRight, FileText, Download, Leaf, Heart, Store, Globe, Waves, Wind, Lock, ArrowUp, Mail, CheckCircle2, ChevronDown, Shield, Network, Zap, Target, Smartphone, TrendingUp, Rocket, Users, LogIn } from 'lucide-react';
+import { ArrowRight, FileText, Download, Leaf, Heart, Store, Globe, Waves, Wind, Lock, ArrowUp, Mail, CheckCircle2, ChevronDown, Shield, Network, Zap, Target, Smartphone, TrendingUp, Rocket, Users, LogIn, ArrowDownUp } from 'lucide-react';
 import WhitepaperModal from '../components/WhitepaperModal';
 import PrivacyPolicyModal from '../components/PrivacyPolicyModal';
 import TermsOfUseModal from '../components/TermsOfUseModal';
@@ -71,6 +71,12 @@ export default function Home({ onNavigate }: HomeProps) {
     }
   };
 
+  const handleExchange = () => {
+    if (onNavigate) {
+      onNavigate('exchange');
+    }
+  };
+
   const smoothScrollTo = (id: string) => {
     const element = document.getElementById(id);
     if (element) {
@@ -101,6 +107,13 @@ export default function Home({ onNavigate }: HomeProps) {
               <button onClick={() => smoothScrollTo('roadmap')} className="text-slate-300 hover:text-white transition">{t.nav.roadmap}</button>
               <button onClick={() => smoothScrollTo('faq')} className="text-slate-300 hover:text-white transition">{t.nav.faq}</button>
               <LanguageSwitcher />
+              <button
+                onClick={handleExchange}
+                className="bg-gradient-to-r from-green-500 to-emerald-600 text-white px-4 py-2 rounded-lg font-semibold hover:from-green-600 hover:to-emerald-700 transition flex items-center gap-2"
+              >
+                <ArrowDownUp className="w-4 h-4" />
+                Exchange
+              </button>
               <button
                 onClick={handleStaking}
                 className="bg-gradient-to-r from-orange-500 to-red-600 text-white px-4 py-2 rounded-lg font-semibold hover:from-orange-600 hover:to-red-700 transition flex items-center gap-2"
@@ -145,6 +158,13 @@ export default function Home({ onNavigate }: HomeProps) {
               {t.hero.subtitle}
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+              <button
+                onClick={handleExchange}
+                className="bg-gradient-to-r from-green-500 to-emerald-600 text-white px-8 py-4 rounded-lg font-semibold text-lg hover:from-green-600 hover:to-emerald-700 transition flex items-center space-x-2 shadow-lg hover:shadow-xl transform hover:scale-105"
+              >
+                <ArrowDownUp className="w-5 h-5" />
+                <span>Start Trading</span>
+              </button>
               <button
                 onClick={handleStaking}
                 className="bg-gradient-to-r from-orange-500 to-red-600 text-white px-8 py-4 rounded-lg font-semibold text-lg hover:from-orange-600 hover:to-red-700 transition flex items-center space-x-2 shadow-lg hover:shadow-xl transform hover:scale-105"

@@ -17,6 +17,7 @@ import TokenAnalytics from './pages/TokenAnalytics';
 import Security from './pages/Security';
 import Admin from './pages/Admin';
 import AdminLogin from './pages/AdminLogin';
+import Exchange from './pages/Exchange';
 import Navigation from './components/Navigation';
 import { AuthProvider } from './contexts/AuthContext';
 
@@ -61,6 +62,7 @@ export default function App() {
         <main className="pt-20">
           {currentPage === 'dashboard' && <Dashboard isDark={isDark} onNavigate={setCurrentPage} />}
           {currentPage === 'staking' && <Staking isDark={isDark} />}
+          {currentPage === 'exchange' && <Exchange onNavigate={setCurrentPage} />}
           {currentPage === 'analytics' && <Analytics isDark={isDark} />}
           {currentPage === 'impact' && <ImpactDashboard isDark={isDark} />}
           {currentPage === 'merchants' && <Merchants />}
