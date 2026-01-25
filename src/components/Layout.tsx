@@ -1,6 +1,6 @@
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { TrendingUp, Home, Wallet, Trophy, PieChart, Bell, History, LogOut, Package } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { TrendingUp, Home, Wallet, Trophy, PieChart, Bell, History, LogOut, Package, ArrowLeft } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 
 interface LayoutProps {
@@ -9,20 +9,22 @@ interface LayoutProps {
 
 export default function Layout({ children }: LayoutProps) {
   const location = useLocation();
+  const navigate = useNavigate();
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
+    navigate('/');
   };
 
   const navItems = [
-    { path: '/', icon: Home, label: 'Ana Sayfa' },
-    { path: '/trading', icon: TrendingUp, label: 'Trading' },
-    { path: '/wallet', icon: Wallet, label: 'Cüzdan' },
-    { path: '/portfolios', icon: PieChart, label: 'Portföyler' },
-    { path: '/leaderboard', icon: Trophy, label: 'Sıralama' },
-    { path: '/alerts', icon: Bell, label: 'Uyarılar' },
-    { path: '/history', icon: History, label: 'Geçmiş' },
-    { path: '/projects', icon: Package, label: 'Projeler' },
+    { path: '/exchange', icon: Home, label: 'Ana Sayfa' },
+    { path: '/exchange/trading', icon: TrendingUp, label: 'Trading' },
+    { path: '/exchange/wallet', icon: Wallet, label: 'Cüzdan' },
+    { path: '/exchange/portfolios', icon: PieChart, label: 'Portföyler' },
+    { path: '/exchange/leaderboard', icon: Trophy, label: 'Sıralama' },
+    { path: '/exchange/alerts', icon: Bell, label: 'Uyarılar' },
+    { path: '/exchange/history', icon: History, label: 'Geçmiş' },
+    { path: '/exchange/projects', icon: Package, label: 'Projeler' },
   ];
 
   return (
@@ -34,13 +36,22 @@ export default function Layout({ children }: LayoutProps) {
               <TrendingUp className="w-8 h-8 text-primary-500" />
               <span className="text-xl font-bold text-white">Yabbaa Exchange</span>
             </div>
-            <button
-              onClick={handleLogout}
-              className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors"
-            >
-              <LogOut className="w-4 h-4" />
-              Çıkış
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => navigate('/')}
+                className="flex items-center gap-2 px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded-lg transition-colors"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                Ana Sayfa
+              </button>
+              <button
+                onClick={handleLogout}
+                className="flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors"
+              >
+                <LogOut className="w-4 h-4" />
+                Çıkış
+              </button>
+            </div>
           </div>
         </div>
       </nav>
