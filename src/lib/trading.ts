@@ -52,28 +52,41 @@ class TradingService {
     if (!wallet) {
       const { data: newWallet, error: walletError } = await supabase
         .from('wallets')
-        .insert({
+        .upsert({
           user_id: userId,
           wallet_type: 'simulated',
           balance_usd: 10000,
+        }, {
+          onConflict: 'user_id,wallet_type',
+          ignoreDuplicates: true,
         })
         .select()
-        .single();
+        .maybeSingle();
 
       if (walletError) throw walletError;
-      wallet = newWallet;
 
-      const { error: balanceError } = await supabase
+      wallet = newWallet || await this.getSimulatedWallet(userId);
+
+      if (!wallet) throw new Error('Failed to create wallet');
+
+      const { data: existingBalance } = await supabase
         .from('balances')
-        .insert({
-          wallet_id: wallet.id,
-          user_id: userId,
-          symbol: 'USDT',
-          amount: 10000,
-          locked: 0,
-        });
+        .select('id')
+        .eq('wallet_id', wallet.id)
+        .eq('symbol', 'USDT')
+        .maybeSingle();
 
-      if (balanceError) throw balanceError;
+      if (!existingBalance) {
+        await supabase
+          .from('balances')
+          .insert({
+            wallet_id: wallet.id,
+            user_id: userId,
+            symbol: 'USDT',
+            amount: 10000,
+            locked: 0,
+          });
+      }
     }
 
     return wallet;
