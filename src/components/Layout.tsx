@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { TrendingUp, Home, Wallet, Trophy, PieChart, Bell, History, LogOut, Package, ArrowLeft } from 'lucide-react';
+import { TrendingUp, Home, Wallet, Trophy, PieChart, Bell, History, LogOut, ArrowLeft } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 
 interface LayoutProps {
@@ -24,7 +24,6 @@ export default function Layout({ children }: LayoutProps) {
     { path: '/exchange/leaderboard', icon: Trophy, label: 'Sıralama' },
     { path: '/exchange/alerts', icon: Bell, label: 'Uyarılar' },
     { path: '/exchange/history', icon: History, label: 'Geçmiş' },
-    { path: '/exchange/projects', icon: Package, label: 'Projeler' },
   ];
 
   return (
