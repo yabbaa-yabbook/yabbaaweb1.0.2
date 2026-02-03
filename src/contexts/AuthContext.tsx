@@ -5,15 +5,19 @@ import { supabase } from '../lib/supabase';
 interface UserProfile {
   id: string;
   wallet_address: string | null;
-  username: string | null;
+  full_name: string | null;
   email: string | null;
   avatar_url: string | null;
-  total_transactions: number;
-  total_volume: number;
-  member_since: string;
-  is_merchant: boolean;
-  merchant_id: string | null;
-  is_admin: boolean;
+  phone: string | null;
+  country: string | null;
+  is_verified: boolean;
+  kyc_status: string | null;
+  total_tokens: number;
+  total_staked: number;
+  referral_code: string | null;
+  referred_by: string | null;
+  created_at: string;
+  updated_at: string;
 }
 
 interface AuthContextType {
@@ -82,7 +86,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const signUp = async (email: string, password: string, username: string) => {
+  const signUp = async (email: string, password: string, fullName: string) => {
     try {
       const { data, error } = await supabase.auth.signUp({
         email,
@@ -97,25 +101,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         .insert([{
           id: data.user.id,
           email,
-          username,
-          member_since: new Date().toISOString(),
+          full_name: fullName,
+          is_verified: false,
+          kyc_status: 'pending',
+          total_tokens: 0,
+          total_staked: 0,
         }]);
 
       if (profileError) {
         return { error: profileError };
-      }
-
-      const { error: balanceError } = await supabase
-        .from('user_balances')
-        .insert([{
-          user_id: data.user.id,
-          token_balance: 0,
-          staked_balance: 0,
-          pending_rewards: 0,
-        }]);
-
-      if (balanceError) {
-        console.error('Error creating balance record:', balanceError);
       }
 
       return { error: null };

@@ -20,6 +20,23 @@ export default function AuthModal({ isOpen, onClose, defaultMode = 'login', onSu
   const { signIn, signUp } = useAuth();
   const { t } = useLanguage();
 
+  const getErrorMessage = (error: any): string => {
+    const code = error?.code || error?.message || '';
+    if (code.includes('email_not_confirmed') || code.includes('Email not confirmed')) {
+      return 'E-posta adresiniz henuz onaylanmadi. Lutfen e-posta kutunuzu kontrol edin veya yeni bir hesap olusturun.';
+    }
+    if (code.includes('invalid_credentials') || code.includes('Invalid login credentials')) {
+      return 'E-posta veya sifre hatali. Lutfen tekrar deneyin.';
+    }
+    if (code.includes('user_already_exists') || code.includes('User already registered')) {
+      return 'Bu e-posta adresi zaten kayitli. Lutfen giris yapin.';
+    }
+    if (code.includes('weak_password')) {
+      return 'Sifre cok zayif. Lutfen daha guclu bir sifre secin.';
+    }
+    return error?.message || 'Bir hata olustu';
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
@@ -29,28 +46,28 @@ export default function AuthModal({ isOpen, onClose, defaultMode = 'login', onSu
       if (mode === 'login') {
         const { error } = await signIn(email, password);
         if (error) {
-          setError(error.message || 'Giriş başarısız');
+          setError(getErrorMessage(error));
         } else {
           onClose();
           onSuccess?.();
         }
       } else {
         if (!username.trim()) {
-          setError('Kullanıcı adı gerekli');
+          setError('Kullanici adi gerekli');
           setLoading(false);
           return;
         }
 
         const { error } = await signUp(email, password, username);
         if (error) {
-          setError(error.message || 'Kayıt başarısız');
+          setError(getErrorMessage(error));
         } else {
           onClose();
           onSuccess?.();
         }
       }
     } catch (err: any) {
-      setError(err.message || 'Bir hata oluştu');
+      setError(getErrorMessage(err));
     } finally {
       setLoading(false);
     }
