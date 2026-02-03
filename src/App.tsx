@@ -9,7 +9,6 @@ import Merchants from './pages/Merchants';
 import Blog from './pages/Blog';
 import MerchantMap from './pages/MerchantMap';
 import ImpactCalculator from './pages/ImpactCalculator';
-import Presale from './pages/Presale';
 import Tokenomics from './pages/Tokenomics';
 import Roadmap from './pages/Roadmap';
 import Community from './pages/Community';
@@ -84,7 +83,6 @@ function MainAppRoutes() {
         {currentPage === 'blog' && <Blog isDark={isDark} onNavigate={setCurrentPage} />}
         {currentPage === 'map' && <MerchantMap />}
         {currentPage === 'calculator' && <ImpactCalculator />}
-        {currentPage === 'presale' && <Presale isDark={isDark} />}
         {currentPage === 'tokenomics' && <Tokenomics isDark={isDark} />}
         {currentPage === 'roadmap' && <Roadmap isDark={isDark} />}
         {currentPage === 'community' && <Community isDark={isDark} />}

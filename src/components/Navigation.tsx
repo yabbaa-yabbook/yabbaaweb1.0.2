@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Moon, Sun, TrendingUp, User, LogOut, Rocket, PieChart, ShoppingCart, Lock, Users, BarChart3, Newspaper, Shield, Store, Settings, ChevronDown, FileText, Mail, Info, BookOpen, Palette } from 'lucide-react';
+import { Moon, Sun, TrendingUp, User, LogOut, PieChart, Lock, BarChart3, Newspaper, Shield, Store, ChevronDown, FileText, Mail, Info, BookOpen, Palette } from 'lucide-react';
 import WalletConnect from './WalletConnect';
 import LanguageSwitcher from './LanguageSwitcher';
 import AuthModal from './AuthModal';
@@ -15,13 +14,11 @@ interface NavigationProps {
 
 export default function Navigation({ currentPage, setCurrentPage, isDark, setIsDark }: NavigationProps) {
   const { user, profile, signOut } = useAuth();
-  const navigate = useNavigate();
   const [showAuthModal, setShowAuthModal] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showContactMenu, setShowContactMenu] = useState(false);
 
   const navItems = [
-    { id: 'presale', label: 'Presale', icon: ShoppingCart },
     { id: 'exchange', label: 'Exchange', icon: TrendingUp },
     { id: 'merchants', label: 'Isletmeler', icon: Store },
     { id: 'token-analytics', label: 'Analytics', icon: BarChart3 },
@@ -72,11 +69,7 @@ export default function Navigation({ currentPage, setCurrentPage, isDark, setIsD
                   key={item.id}
                   onClick={() => {
                     if (item.id === 'exchange') {
-                      if (user) {
-                        navigate('/exchange');
-                      } else {
-                        setShowAuthModal(true);
-                      }
+                      setCurrentPage('exchange');
                     } else {
                       setCurrentPage(item.id);
                     }
