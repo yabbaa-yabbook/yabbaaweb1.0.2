@@ -19,30 +19,60 @@ interface Token {
   icon: string;
 }
 
+interface PresaleConfig {
+  id: string;
+  name: string;
+  current_price: number;
+  raised: number;
+  goal: number;
+  min_purchase: number;
+  max_purchase: number;
+  start_date: string;
+  end_date: string;
+  total_supply: number;
+  sold_tokens: number;
+  is_active: boolean;
+  participants: number;
+}
+
+interface BonusTier {
+  id: string;
+  min_amount: number;
+  bonus_percent: number;
+  color: string;
+  is_active: boolean;
+}
+
 const tokens: Token[] = [
-  { symbol: 'YAB', name: 'Yabbaa Token', balance: 0, price: 0.0001, icon: '🌿' },
-  { symbol: 'MATIC', name: 'Polygon', balance: 0, price: 0.85, icon: '🔷' },
-  { symbol: 'USDC', name: 'USD Coin', balance: 0, price: 1.00, icon: '💵' },
-  { symbol: 'USDT', name: 'Tether', balance: 0, price: 1.00, icon: '💲' },
-  { symbol: 'ETH', name: 'Ethereum', balance: 0, price: 2250.00, icon: '💎' },
-  { symbol: 'BTC', name: 'Bitcoin', balance: 0, price: 45000.00, icon: '₿' }
+  { symbol: 'YAB', name: 'Yabbaa Token', balance: 0, price: 0.0001, icon: 'Y' },
+  { symbol: 'MATIC', name: 'Polygon', balance: 0, price: 0.85, icon: 'M' },
+  { symbol: 'USDC', name: 'USD Coin', balance: 0, price: 1.00, icon: '$' },
+  { symbol: 'USDT', name: 'Tether', balance: 0, price: 1.00, icon: 'T' },
+  { symbol: 'ETH', name: 'Ethereum', balance: 0, price: 2250.00, icon: 'E' },
+  { symbol: 'BTC', name: 'Bitcoin', balance: 0, price: 45000.00, icon: 'B' }
 ];
 
-const presaleData = {
-  totalSupply: 1000000000,
-  currentPrice: 0.0001,
-  raised: 2847563,
+const defaultPresaleConfig: PresaleConfig = {
+  id: '',
+  name: 'YAB Token Presale',
+  current_price: 0.0001,
+  raised: 0,
   goal: 5000000,
-  endDate: new Date('2026-03-15'),
-  minPurchase: 100,
-  participants: 12847
+  min_purchase: 100,
+  max_purchase: 100000,
+  start_date: new Date().toISOString(),
+  end_date: new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString(),
+  total_supply: 1000000000,
+  sold_tokens: 0,
+  is_active: true,
+  participants: 0
 };
 
-const bonusTiers = [
-  { min: 500, bonus: 5, color: 'from-blue-500 to-cyan-500' },
-  { min: 1000, bonus: 10, color: 'from-green-500 to-emerald-500' },
-  { min: 5000, bonus: 20, color: 'from-orange-500 to-amber-500' },
-  { min: 10000, bonus: 30, color: 'from-rose-500 to-red-500' }
+const defaultBonusTiers: BonusTier[] = [
+  { id: '1', min_amount: 500, bonus_percent: 5, color: 'from-blue-500 to-cyan-500', is_active: true },
+  { id: '2', min_amount: 1000, bonus_percent: 10, color: 'from-green-500 to-emerald-500', is_active: true },
+  { id: '3', min_amount: 5000, bonus_percent: 20, color: 'from-orange-500 to-amber-500', is_active: true },
+  { id: '4', min_amount: 10000, bonus_percent: 30, color: 'from-rose-500 to-red-500', is_active: true }
 ];
 
 type TabType = 'buy' | 'swap';
@@ -52,6 +82,9 @@ export default function Exchange({ onNavigate }: ExchangeProps) {
   const { walletInfo, isConnecting, connectWallet, ethBalance } = useWeb3();
 
   const [activeTab, setActiveTab] = useState<TabType>('buy');
+  const [presaleConfig, setPresaleConfig] = useState<PresaleConfig>(defaultPresaleConfig);
+  const [bonusTiers, setBonusTiers] = useState<BonusTier[]>(defaultBonusTiers);
+  const [presaleLoading, setPresaleLoading] = useState(true);
 
   const [fromToken, setFromToken] = useState<Token>(tokens[0]);
   const [toToken, setToToken] = useState<Token>(tokens[1]);
@@ -78,29 +111,74 @@ export default function Exchange({ onNavigate }: ExchangeProps) {
   });
 
   useEffect(() => {
+    loadPresaleData();
+  }, []);
+
+  const loadPresaleData = async () => {
+    try {
+      setPresaleLoading(true);
+      const { data: configData, error: configError } = await supabase
+        .from('presale_config')
+        .select('*')
+        .eq('is_active', true)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (configError) throw configError;
+      if (configData) {
+        setPresaleConfig(configData);
+      }
+
+      const { data: tiersData, error: tiersError } = await supabase
+        .from('presale_bonus_tiers')
+        .select('*')
+        .eq('is_active', true)
+        .order('min_amount', { ascending: true });
+
+      if (tiersError) throw tiersError;
+      if (tiersData && tiersData.length > 0) {
+        setBonusTiers(tiersData);
+      }
+    } catch (err) {
+      console.error('Error loading presale data:', err);
+    } finally {
+      setPresaleLoading(false);
+    }
+  };
+
+  useEffect(() => {
     const timer = setInterval(() => {
       const now = new Date().getTime();
-      const distance = presaleData.endDate.getTime() - now;
-      setTimeLeft({
-        days: Math.floor(distance / (1000 * 60 * 60 * 24)),
-        hours: Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
-        minutes: Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60)),
-        seconds: Math.floor((distance % (1000 * 60)) / 1000)
-      });
+      const endDate = new Date(presaleConfig.end_date).getTime();
+      const distance = endDate - now;
+      if (distance > 0) {
+        setTimeLeft({
+          days: Math.floor(distance / (1000 * 60 * 60 * 24)),
+          hours: Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
+          minutes: Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60)),
+          seconds: Math.floor((distance % (1000 * 60)) / 1000)
+        });
+      } else {
+        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+      }
     }, 1000);
     return () => clearInterval(timer);
-  }, []);
+  }, [presaleConfig.end_date]);
 
   useEffect(() => {
     if (buyAmount) {
       const numAmount = parseFloat(buyAmount);
       if (!isNaN(numAmount)) {
-        const tokenAmount = numAmount / presaleData.currentPrice;
+        const tokenAmount = numAmount / presaleConfig.current_price;
         let bonus = 0;
-        if (numAmount >= 10000) bonus = 30;
-        else if (numAmount >= 5000) bonus = 20;
-        else if (numAmount >= 1000) bonus = 10;
-        else if (numAmount >= 500) bonus = 5;
+        const sortedTiers = [...bonusTiers].sort((a, b) => b.min_amount - a.min_amount);
+        for (const tier of sortedTiers) {
+          if (numAmount >= tier.min_amount) {
+            bonus = tier.bonus_percent;
+            break;
+          }
+        }
         if (referralCode) bonus += 5;
         setPurchasedTokens(tokenAmount);
         setBonusPercent(bonus);
@@ -109,7 +187,7 @@ export default function Exchange({ onNavigate }: ExchangeProps) {
       setPurchasedTokens(0);
       setBonusPercent(0);
     }
-  }, [buyAmount, referralCode]);
+  }, [buyAmount, referralCode, presaleConfig.current_price, bonusTiers]);
 
   useEffect(() => {
     if (fromAmount && fromToken && toToken) {
@@ -187,29 +265,52 @@ export default function Exchange({ onNavigate }: ExchangeProps) {
       setError('Please connect your wallet first');
       return;
     }
-    if (!buyAmount || parseFloat(buyAmount) < presaleData.minPurchase) {
-      setError(`Minimum purchase is $${presaleData.minPurchase}`);
+    if (!buyAmount || parseFloat(buyAmount) < presaleConfig.min_purchase) {
+      setError(`Minimum purchase is $${presaleConfig.min_purchase}`);
+      return;
+    }
+    if (parseFloat(buyAmount) > presaleConfig.max_purchase) {
+      setError(`Maximum purchase is $${presaleConfig.max_purchase}`);
       return;
     }
     setLoading(true);
     setError('');
     try {
       const totalTokens = purchasedTokens * (1 + bonusPercent / 100);
+      const amountUsd = parseFloat(buyAmount);
+
       const { error: purchaseError } = await supabase
+        .from('presale_purchases')
+        .insert({
+          user_id: user.id,
+          amount_usd: amountUsd,
+          payment_method: buyCurrency,
+          tokens_purchased: purchasedTokens,
+          bonus_percent: bonusPercent,
+          total_tokens: totalTokens,
+          referral_code: referralCode || null,
+          status: 'completed'
+        });
+      if (purchaseError) throw purchaseError;
+
+      const { error: tradeError } = await supabase
         .from('exchange_trades')
         .insert({
           user_id: user.id,
           from_token: buyCurrency,
           to_token: 'YAB',
-          from_amount: parseFloat(buyAmount),
+          from_amount: amountUsd,
           to_amount: totalTokens,
-          price: presaleData.currentPrice,
+          price: presaleConfig.current_price,
           slippage: 0,
           status: 'completed'
         });
-      if (purchaseError) throw purchaseError;
+      if (tradeError) console.error('Trade log error:', tradeError);
+
+      await loadPresaleData();
       setShowPurchaseSuccess(true);
       setBuyAmount('');
+      setReferralCode('');
       loadRecentTrades();
       setTimeout(() => setShowPurchaseSuccess(false), 5000);
     } catch (err: any) {
@@ -234,7 +335,7 @@ export default function Exchange({ onNavigate }: ExchangeProps) {
     }
   };
 
-  const progress = (presaleData.raised / presaleData.goal) * 100;
+  const progress = presaleConfig.goal > 0 ? (presaleConfig.raised / presaleConfig.goal) * 100 : 0;
   const exchangeRate = fromToken && toToken ? fromToken.price / toToken.price : 0;
   const minReceived = toAmount ? (parseFloat(toAmount) * (1 - slippage / 100)).toFixed(6) : '0';
 
@@ -354,7 +455,7 @@ export default function Exchange({ onNavigate }: ExchangeProps) {
                   </div>
                   <div className="text-right">
                     <p className="text-slate-400 text-xs">Current Price</p>
-                    <p className="text-2xl font-bold text-white">${presaleData.currentPrice}</p>
+                    <p className="text-2xl font-bold text-white">${presaleConfig.current_price}</p>
                   </div>
                 </div>
 
@@ -376,8 +477,8 @@ export default function Exchange({ onNavigate }: ExchangeProps) {
 
                 <div className="mb-6">
                   <div className="flex justify-between mb-2 text-sm">
-                    <span className="text-slate-400">Raised: ${presaleData.raised.toLocaleString()}</span>
-                    <span className="text-slate-400">Goal: ${presaleData.goal.toLocaleString()}</span>
+                    <span className="text-slate-400">Raised: ${presaleConfig.raised.toLocaleString()}</span>
+                    <span className="text-slate-400">Goal: ${presaleConfig.goal.toLocaleString()}</span>
                   </div>
                   <div className="h-3 bg-slate-800 rounded-full overflow-hidden">
                     <div
@@ -392,17 +493,17 @@ export default function Exchange({ onNavigate }: ExchangeProps) {
                   <div className="bg-slate-800/50 rounded-xl p-3 text-center">
                     <TrendingUp className="w-5 h-5 mx-auto mb-1 text-blue-400" />
                     <p className="text-xs text-slate-500">Price</p>
-                    <p className="text-white font-bold">${presaleData.currentPrice}</p>
+                    <p className="text-white font-bold">${presaleConfig.current_price}</p>
                   </div>
                   <div className="bg-slate-800/50 rounded-xl p-3 text-center">
                     <Users className="w-5 h-5 mx-auto mb-1 text-green-400" />
                     <p className="text-xs text-slate-500">Participants</p>
-                    <p className="text-white font-bold">{presaleData.participants.toLocaleString()}</p>
+                    <p className="text-white font-bold">{presaleConfig.participants.toLocaleString()}</p>
                   </div>
                   <div className="bg-slate-800/50 rounded-xl p-3 text-center">
                     <Lock className="w-5 h-5 mx-auto mb-1 text-orange-400" />
                     <p className="text-xs text-slate-500">Min. Buy</p>
-                    <p className="text-white font-bold">${presaleData.minPurchase}</p>
+                    <p className="text-white font-bold">${presaleConfig.min_purchase}</p>
                   </div>
                 </div>
               </div>
@@ -485,7 +586,7 @@ export default function Exchange({ onNavigate }: ExchangeProps) {
 
                 <button
                   onClick={handleBuyYAB}
-                  disabled={loading || !buyAmount || parseFloat(buyAmount) < presaleData.minPurchase || !user || !walletInfo}
+                  disabled={loading || !buyAmount || parseFloat(buyAmount) < presaleConfig.min_purchase || !user || !walletInfo}
                   className="w-full bg-gradient-to-r from-orange-500 to-red-600 text-white py-4 rounded-xl font-semibold text-lg hover:from-orange-600 hover:to-red-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl transform hover:scale-[1.02] active:scale-[0.98]"
                 >
                   {loading ? (
@@ -511,19 +612,19 @@ export default function Exchange({ onNavigate }: ExchangeProps) {
                   Bonus Tiers
                 </h3>
                 <div className="space-y-3">
-                  {bonusTiers.map((tier, i) => (
+                  {bonusTiers.map((tier) => (
                     <div
-                      key={i}
+                      key={tier.id}
                       className={`p-3 rounded-xl border transition-all ${
-                        buyAmount && parseFloat(buyAmount) >= tier.min
+                        buyAmount && parseFloat(buyAmount) >= tier.min_amount
                           ? 'border-green-500/50 bg-green-500/10'
                           : 'border-slate-700 bg-slate-800/30'
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="text-slate-300">${tier.min.toLocaleString()}+</span>
+                        <span className="text-slate-300">${tier.min_amount.toLocaleString()}+</span>
                         <span className={`font-bold bg-gradient-to-r ${tier.color} bg-clip-text text-transparent`}>
-                          +{tier.bonus}%
+                          +{tier.bonus_percent}%
                         </span>
                       </div>
                     </div>
