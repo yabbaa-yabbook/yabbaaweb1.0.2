@@ -33,8 +33,37 @@ export interface Balance {
   available: number;
 }
 
+export interface Notification {
+  id: string;
+  user_id: string;
+  title: string;
+  message: string;
+  type: 'info' | 'success' | 'warning' | 'error' | 'transaction';
+  category: 'trade' | 'presale' | 'staking' | 'wallet' | 'system';
+  is_read: boolean;
+  related_transaction_id?: string;
+  metadata: Record<string, any>;
+  created_at: string;
+}
+
+export interface Wallet {
+  id: string;
+  user_id: string;
+  wallet_type: 'real' | 'simulated';
+  wallet_address: string;
+  balance_usd: number;
+  balance_yab: number;
+  balance_eth: number;
+  balance_matic: number;
+  balance_usdt: number;
+  balance_usdc: number;
+  balance_btc: number;
+  created_at: string;
+  updated_at: string;
+}
+
 class TradingService {
-  async getSimulatedWallet(userId: string) {
+  async getSimulatedWallet(userId: string): Promise<Wallet | null> {
     const { data, error } = await supabase
       .from('wallets')
       .select('*')
@@ -44,6 +73,48 @@ class TradingService {
 
     if (error) throw error;
     return data;
+  }
+
+  async getNotifications(userId: string, limit: number = 20): Promise<Notification[]> {
+    const { data, error } = await supabase
+      .from('user_notifications')
+      .select('*')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+      .limit(limit);
+
+    if (error) throw error;
+    return data || [];
+  }
+
+  async getUnreadNotificationCount(userId: string): Promise<number> {
+    const { count, error } = await supabase
+      .from('user_notifications')
+      .select('*', { count: 'exact', head: true })
+      .eq('user_id', userId)
+      .eq('is_read', false);
+
+    if (error) throw error;
+    return count || 0;
+  }
+
+  async markNotificationAsRead(notificationId: string): Promise<void> {
+    const { error } = await supabase
+      .from('user_notifications')
+      .update({ is_read: true })
+      .eq('id', notificationId);
+
+    if (error) throw error;
+  }
+
+  async markAllNotificationsAsRead(userId: string): Promise<void> {
+    const { error } = await supabase
+      .from('user_notifications')
+      .update({ is_read: true })
+      .eq('user_id', userId)
+      .eq('is_read', false);
+
+    if (error) throw error;
   }
 
   async getOrCreateSimulatedWallet(userId: string) {
