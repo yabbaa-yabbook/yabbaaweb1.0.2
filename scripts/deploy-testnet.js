@@ -1,14 +1,14 @@
 const hre = require("hardhat");
 
 async function main() {
-  console.log("\n🧪 YAB Token TESTNET Deployment (Mumbai)\n");
+  console.log("\n🧪 YAB Token TESTNET Deployment (Polygon Amoy)\n");
 
   const [deployer] = await hre.ethers.getSigners();
 
   console.log("📋 Deployment Details:");
   console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━");
   console.log(`Deployer: ${deployer.address}`);
-  console.log(`Network: Mumbai Testnet`);
+  console.log(`Network: Polygon Amoy Testnet`);
 
   const balance = await hre.ethers.provider.getBalance(deployer.address);
   console.log(`Balance: ${hre.ethers.formatEther(balance)} MATIC`);
@@ -16,7 +16,7 @@ async function main() {
 
   if (balance < hre.ethers.parseEther("0.5")) {
     console.log("⚠️  Low balance detected!");
-    console.log("💡 Get testnet MATIC from: https://faucet.polygon.technology/\n");
+    console.log("💡 Get testnet MATIC from: https://faucet.polygon.technology/ (Select Amoy)\n");
   }
 
   console.log("📝 Deploying YabbaaTokenEnhanced...");
@@ -56,8 +56,8 @@ async function main() {
   console.log(`Token: ${tokenAddress}`);
   console.log(`Staking: ${stakingAddress}`);
   console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n");
-  console.log("📍 View on Mumbai Explorer:");
-  console.log(`https://mumbai.polygonscan.com/address/${tokenAddress}\n`);
+  console.log("📍 View on Amoy Explorer:");
+  console.log(`https://amoy.polygonscan.com/address/${tokenAddress}\n`);
 }
 
 main()
