@@ -43,8 +43,8 @@ interface BonusTier {
   is_active: boolean;
 }
 
-const tokens: Token[] = [
-  { symbol: 'YAB', name: 'Yabbaa Token', balance: 0, price: 0.0001, icon: 'Y' },
+const defaultTokens: Token[] = [
+  { symbol: 'YAB', name: 'Yabbaa Token', balance: 0, price: 0.005, icon: 'Y' },
   { symbol: 'MATIC', name: 'Polygon', balance: 0, price: 0.85, icon: 'M' },
   { symbol: 'USDC', name: 'USD Coin', balance: 0, price: 1.00, icon: '$' },
   { symbol: 'USDT', name: 'Tether', balance: 0, price: 1.00, icon: 'T' },
@@ -85,9 +85,11 @@ export default function Exchange({ onNavigate }: ExchangeProps) {
   const [presaleConfig, setPresaleConfig] = useState<PresaleConfig>(defaultPresaleConfig);
   const [bonusTiers, setBonusTiers] = useState<BonusTier[]>(defaultBonusTiers);
   const [presaleLoading, setPresaleLoading] = useState(true);
+  const [tokens, setTokens] = useState<Token[]>(defaultTokens);
+  const [walletBalances, setWalletBalances] = useState<any>(null);
 
-  const [fromToken, setFromToken] = useState<Token>(tokens[0]);
-  const [toToken, setToToken] = useState<Token>(tokens[1]);
+  const [fromToken, setFromToken] = useState<Token>(defaultTokens[2]);
+  const [toToken, setToToken] = useState<Token>(defaultTokens[0]);
   const [fromAmount, setFromAmount] = useState('');
   const [toAmount, setToAmount] = useState('');
   const [slippage, setSlippage] = useState(0.5);
@@ -112,7 +114,60 @@ export default function Exchange({ onNavigate }: ExchangeProps) {
 
   useEffect(() => {
     loadPresaleData();
-  }, []);
+    if (user) {
+      loadWalletBalances();
+    }
+  }, [user]);
+
+  const loadWalletBalances = async () => {
+    if (!user) return;
+    try {
+      const { data, error } = await supabase
+        .from('wallets')
+        .select('*')
+        .eq('user_id', user.id)
+        .eq('wallet_type', 'simulated')
+        .maybeSingle();
+
+      if (error) throw error;
+
+      if (data) {
+        setWalletBalances(data);
+        const updatedTokens = defaultTokens.map(token => {
+          let balance = 0;
+          switch (token.symbol) {
+            case 'YAB':
+              balance = parseFloat(data.balance_yab || 0);
+              break;
+            case 'MATIC':
+              balance = parseFloat(data.balance_matic || 0);
+              break;
+            case 'USDC':
+              balance = parseFloat(data.balance_usdc || 0);
+              break;
+            case 'USDT':
+              balance = parseFloat(data.balance_usdt || 0);
+              break;
+            case 'ETH':
+              balance = parseFloat(data.balance_eth || 0);
+              break;
+            case 'BTC':
+              balance = parseFloat(data.balance_btc || 0);
+              break;
+          }
+          return { ...token, balance };
+        });
+        setTokens(updatedTokens);
+
+        const newFromToken = updatedTokens.find(t => t.symbol === fromToken.symbol);
+        const newToToken = updatedTokens.find(t => t.symbol === toToken.symbol);
+        if (newFromToken) setFromToken(newFromToken);
+        if (newToToken) setToToken(newToToken);
+      }
+    } catch (err) {
+      console.error('Error loading wallet balances:', err);
+    }
+  };
 
   const loadPresaleData = async () => {
     try {
@@ -224,26 +279,58 @@ export default function Exchange({ onNavigate }: ExchangeProps) {
       setError('Please sign in to trade');
       return;
     }
+    if (!walletBalances) {
+      setError('Please wait for wallet to load');
+      return;
+    }
     if (!fromAmount || parseFloat(fromAmount) <= 0) {
       setError('Please enter a valid amount');
       return;
     }
+    if (parseFloat(fromAmount) > fromToken.balance) {
+      setError(`Insufficient ${fromToken.symbol} balance`);
+      return;
+    }
+
     setLoading(true);
     setError('');
     try {
+      const fromAmountNum = parseFloat(fromAmount);
+      const toAmountNum = parseFloat(toAmount);
+
+      const fromBalanceField = `balance_${fromToken.symbol.toLowerCase()}`;
+      const toBalanceField = `balance_${toToken.symbol.toLowerCase()}`;
+
+      const newFromBalance = parseFloat(walletBalances[fromBalanceField]) - fromAmountNum;
+      const newToBalance = parseFloat(walletBalances[toBalanceField]) + toAmountNum;
+
+      const updateData: any = {};
+      updateData[fromBalanceField] = newFromBalance;
+      updateData[toBalanceField] = newToBalance;
+
+      const { error: walletError } = await supabase
+        .from('wallets')
+        .update(updateData)
+        .eq('user_id', user.id)
+        .eq('wallet_type', 'simulated');
+
+      if (walletError) throw walletError;
+
       const { error: tradeError } = await supabase
         .from('exchange_trades')
         .insert({
           user_id: user.id,
           from_token: fromToken.symbol,
           to_token: toToken.symbol,
-          from_amount: parseFloat(fromAmount),
-          to_amount: parseFloat(toAmount),
+          from_amount: fromAmountNum,
+          to_amount: toAmountNum,
           price: fromToken.price / toToken.price,
           slippage: slippage,
           status: 'completed'
         });
       if (tradeError) throw tradeError;
+
+      await loadWalletBalances();
       setSuccess(true);
       setFromAmount('');
       setToAmount('');
@@ -321,9 +408,10 @@ export default function Exchange({ onNavigate }: ExchangeProps) {
   };
 
   const switchTokens = () => {
-    const temp = fromToken;
-    setFromToken(toToken);
-    setToToken(temp);
+    const newFromToken = tokens.find(t => t.symbol === toToken.symbol) || toToken;
+    const newToToken = tokens.find(t => t.symbol === fromToken.symbol) || fromToken;
+    setFromToken(newFromToken);
+    setToToken(newToToken);
     setFromAmount(toAmount);
   };
 
@@ -857,6 +945,33 @@ export default function Exchange({ onNavigate }: ExchangeProps) {
             </div>
 
             <div className="space-y-6">
+              <div className="bg-gradient-to-br from-orange-500/10 to-red-600/10 border border-orange-500/30 rounded-2xl p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <div>
+                    <h3 className="text-2xl font-bold text-white">YAB Token</h3>
+                    <p className="text-sm text-slate-400">Yabbaa Token</p>
+                  </div>
+                  <div className="text-4xl">🌿</div>
+                </div>
+                <div className="bg-slate-800/50 rounded-xl p-4 mb-4">
+                  <div className="text-sm text-slate-400 mb-1">Market Price</div>
+                  <div className="text-3xl font-bold bg-gradient-to-r from-orange-500 to-red-600 bg-clip-text text-transparent">
+                    ${tokens.find(t => t.symbol === 'YAB')?.price.toFixed(4)}
+                  </div>
+                  <div className="text-sm text-green-400 mt-1">+24% (24h)</div>
+                </div>
+                <div className="grid grid-cols-2 gap-3 text-sm">
+                  <div className="bg-slate-800/30 rounded-lg p-3">
+                    <div className="text-slate-400 mb-1">Presale Price</div>
+                    <div className="text-white font-semibold">${presaleConfig.current_price}</div>
+                  </div>
+                  <div className="bg-slate-800/30 rounded-lg p-3">
+                    <div className="text-slate-400 mb-1">Your Balance</div>
+                    <div className="text-white font-semibold">{tokens.find(t => t.symbol === 'YAB')?.balance.toLocaleString() || 0}</div>
+                  </div>
+                </div>
+              </div>
+
               <div className="bg-gradient-to-br from-green-500/10 to-emerald-600/10 border border-green-500/30 rounded-2xl p-6">
                 <Zap className="w-10 h-10 text-green-400 mb-4" />
                 <h3 className="text-xl font-bold text-white mb-2">Why Yabbaa Exchange?</h3>
@@ -902,11 +1017,11 @@ export default function Exchange({ onNavigate }: ExchangeProps) {
                 </div>
               </div>
 
-              <div className="bg-gradient-to-br from-orange-500/10 to-red-600/10 border border-orange-500/30 rounded-2xl p-6">
-                <AlertCircle className="w-10 h-10 text-orange-400 mb-4" />
-                <h3 className="text-xl font-bold text-white mb-2">Demo Mode</h3>
+              <div className="bg-gradient-to-br from-blue-500/10 to-cyan-600/10 border border-blue-500/30 rounded-2xl p-6">
+                <Info className="w-10 h-10 text-blue-400 mb-4" />
+                <h3 className="text-xl font-bold text-white mb-2">Simulated Trading</h3>
                 <p className="text-sm text-slate-300 leading-relaxed">
-                  This is a demo exchange. Real token swaps will be enabled after mainnet launch.
+                  Practice trading with simulated funds. All trades update your virtual wallet balances. Real blockchain trading will be enabled after mainnet launch.
                 </p>
               </div>
             </div>
@@ -921,7 +1036,7 @@ export default function Exchange({ onNavigate }: ExchangeProps) {
               </div>
               <h3 className="text-2xl font-bold text-white mb-2">Purchase Successful!</h3>
               <p className="text-slate-400 mb-6">
-                Your YAB tokens have been added to your wallet. They will be claimable after the presale ends.
+                Your YAB tokens have been added to your wallet. You can now trade them on the Exchange.
               </p>
               <button
                 onClick={() => setShowPurchaseSuccess(false)}
