@@ -25,6 +25,8 @@ import History from './pages/History';
 import Leaderboard from './pages/Leaderboard';
 import Alerts from './pages/Alerts';
 import Projects from './pages/Projects';
+import TestnetTest from './pages/TestnetTest';
+import MainnetChecklist from './pages/MainnetChecklist';
 import Navigation from './components/Navigation';
 import Layout from './components/Layout';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
@@ -140,6 +142,18 @@ export default function App() {
             <Route path="/exchange/projects" element={
               <PrivateRoute>
                 <Layout><Projects /></Layout>
+              </PrivateRoute>
+            } />
+
+            {/* Development & Testing Routes */}
+            <Route path="/testnet-test" element={
+              <PrivateRoute>
+                <Layout><TestnetTest /></Layout>
+              </PrivateRoute>
+            } />
+            <Route path="/mainnet-checklist" element={
+              <PrivateRoute>
+                <Layout><MainnetChecklist /></Layout>
               </PrivateRoute>
             } />
 
