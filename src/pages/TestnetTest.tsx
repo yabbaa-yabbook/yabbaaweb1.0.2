@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { ethers } from 'ethers';
-import { ArrowRight, Coins, Lock, Flame, CheckCircle, AlertCircle, Loader, RefreshCw } from 'lucide-react';
+import { ArrowRight, Coins, Lock, Flame, CheckCircle, AlertCircle, Loader, RefreshCw, History, Info } from 'lucide-react';
 import { useWeb3 } from '../contexts/Web3Context';
+import { useAuth } from '../contexts/AuthContext';
+import { supabase } from '../lib/supabase';
 
 const TESTNET_ADDRESSES = {
   token: '0x77DbEEe6f3ea2de4A22A3fBB23F7EEE75c14df58',
@@ -40,15 +42,66 @@ interface TestResult {
   txHash?: string;
 }
 
+interface TestHistory {
+  id: string;
+  test_type: string;
+  status: string;
+  message: string;
+  tx_hash: string | null;
+  amount: number;
+  created_at: string;
+}
+
 export default function TestnetTest() {
   const { account, signer } = useWeb3();
+  const { user } = useAuth();
   const [testResults, setTestResults] = useState<TestResult[]>([]);
+  const [testHistory, setTestHistory] = useState<TestHistory[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
   const [tokenInfo, setTokenInfo] = useState<any>(null);
   const [stakingInfo, setStakingInfo] = useState<any>(null);
 
   const addTestResult = (result: TestResult) => {
     setTestResults(prev => [...prev, result]);
+  };
+
+  const saveTestResult = async (testType: string, status: string, message: string, txHash?: string, amount?: number) => {
+    if (!user) return;
+
+    try {
+      await supabase.from('testnet_tests').insert({
+        user_id: user.id,
+        test_type: testType,
+        status,
+        message,
+        tx_hash: txHash || null,
+        contract_address: TESTNET_ADDRESSES.token,
+        amount: amount || 0
+      });
+
+      await loadTestHistory();
+    } catch (error) {
+      console.error('Error saving test result:', error);
+    }
+  };
+
+  const loadTestHistory = async () => {
+    if (!user) return;
+
+    try {
+      const { data, error } = await supabase
+        .from('testnet_tests')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(10);
+
+      if (error) throw error;
+      setTestHistory(data || []);
+    } catch (error) {
+      console.error('Error loading test history:', error);
+    }
   };
 
   const loadContractInfo = async () => {
@@ -106,6 +159,12 @@ export default function TestnetTest() {
     }
   }, [signer, account]);
 
+  useEffect(() => {
+    if (user) {
+      loadTestHistory();
+    }
+  }, [user]);
+
   const testTokenTransfer = async () => {
     if (!signer) return;
 
@@ -133,13 +192,16 @@ export default function TestnetTest() {
         txHash: tx.hash
       });
 
+      await saveTestResult('token_transfer', 'success', 'Successfully transferred 100 YAB tokens', tx.hash, 100);
       await loadContractInfo();
     } catch (error: any) {
+      const errorMsg = error.message || 'Transfer failed';
       addTestResult({
         test: 'Token Transfer',
         status: 'error',
-        message: error.message || 'Transfer failed'
+        message: errorMsg
       });
+      await saveTestResult('token_transfer', 'error', errorMsg);
     } finally {
       setIsLoading(false);
     }
@@ -180,13 +242,16 @@ export default function TestnetTest() {
         txHash: stakeTx.hash
       });
 
+      await saveTestResult('staking', 'success', 'Successfully staked 1000 YAB tokens', stakeTx.hash, 1000);
       await loadContractInfo();
     } catch (error: any) {
+      const errorMsg = error.message || 'Staking failed';
       addTestResult({
         test: 'Staking',
         status: 'error',
-        message: error.message || 'Staking failed'
+        message: errorMsg
       });
+      await saveTestResult('staking', 'error', errorMsg);
     } finally {
       setIsLoading(false);
     }
@@ -218,13 +283,16 @@ export default function TestnetTest() {
         txHash: tx.hash
       });
 
+      await saveTestResult('unstaking', 'success', 'Successfully unstaked 500 YAB tokens', tx.hash, 500);
       await loadContractInfo();
     } catch (error: any) {
+      const errorMsg = error.message || 'Unstaking failed';
       addTestResult({
         test: 'Unstaking',
         status: 'error',
-        message: error.message || 'Unstaking failed'
+        message: errorMsg
       });
+      await saveTestResult('unstaking', 'error', errorMsg);
     } finally {
       setIsLoading(false);
     }
@@ -253,13 +321,16 @@ export default function TestnetTest() {
         txHash: tx.hash
       });
 
+      await saveTestResult('claim_rewards', 'success', 'Successfully claimed rewards', tx.hash);
       await loadContractInfo();
     } catch (error: any) {
+      const errorMsg = error.message || 'Claim failed';
       addTestResult({
         test: 'Claim Rewards',
         status: 'error',
-        message: error.message || 'Claim failed'
+        message: errorMsg
       });
+      await saveTestResult('claim_rewards', 'error', errorMsg);
     } finally {
       setIsLoading(false);
     }
@@ -294,6 +365,22 @@ export default function TestnetTest() {
         <div className="mb-8">
           <h1 className="text-4xl font-bold text-white mb-4">Testnet Contract Testing</h1>
           <p className="text-gray-400">Test all contract functionalities on Amoy Testnet</p>
+        </div>
+
+        <div className="bg-blue-900/20 border border-blue-500 rounded-xl p-6 mb-8">
+          <div className="flex items-start gap-3">
+            <Info className="w-6 h-6 text-blue-500 flex-shrink-0 mt-1" />
+            <div>
+              <h3 className="text-lg font-bold text-blue-500 mb-2">Test Talimatları</h3>
+              <ol className="text-gray-300 space-y-2 text-sm list-decimal list-inside">
+                <li>Önce cüzdanınızın Amoy Testnet'e bağlı olduğundan emin olun</li>
+                <li>Test MATIC token almak için Polygon Faucet kullanın</li>
+                <li>Testleri sırayla çalıştırın veya "Run All Tests" ile hepsini çalıştırın</li>
+                <li>Her test sonucunu ve transaction hash'ini kaydedin</li>
+                <li>Tüm testler başarılı olduktan sonra mainnet deployment yapabilirsiniz</li>
+              </ol>
+            </div>
+          </div>
         </div>
 
         <div className="grid md:grid-cols-2 gap-6 mb-8">
@@ -418,8 +505,53 @@ export default function TestnetTest() {
           </button>
         </div>
 
-        <div className="bg-gray-800 rounded-xl p-6">
-          <h3 className="text-xl font-bold text-white mb-4">Test Results</h3>
+        <div className="bg-gray-800 rounded-xl p-6 mb-8">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-xl font-bold text-white">Test Results</h3>
+            <button
+              onClick={() => setShowHistory(!showHistory)}
+              className="text-blue-400 hover:text-blue-300 flex items-center gap-2"
+            >
+              <History className="w-5 h-5" />
+              {showHistory ? 'Hide History' : 'Show History'}
+            </button>
+          </div>
+
+          {showHistory && testHistory.length > 0 && (
+            <div className="mb-6 border-b border-gray-700 pb-6">
+              <h4 className="text-lg font-semibold text-white mb-3">Test History (Last 10)</h4>
+              <div className="space-y-2">
+                {testHistory.map((test) => (
+                  <div
+                    key={test.id}
+                    className={`p-3 rounded-lg border ${
+                      test.status === 'success'
+                        ? 'bg-green-900/10 border-green-500/30'
+                        : 'bg-red-900/10 border-red-500/30'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        {test.status === 'success' ? (
+                          <CheckCircle className="w-4 h-4 text-green-500" />
+                        ) : (
+                          <AlertCircle className="w-4 h-4 text-red-500" />
+                        )}
+                        <span className="text-white font-medium">{test.test_type}</span>
+                        {test.amount > 0 && (
+                          <span className="text-gray-400 text-sm">({test.amount} YAB)</span>
+                        )}
+                      </div>
+                      <span className="text-gray-400 text-sm">
+                        {new Date(test.created_at).toLocaleString()}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {testResults.length === 0 ? (
             <p className="text-gray-400 text-center py-8">No tests run yet. Click a test button to begin.</p>
           ) : (
