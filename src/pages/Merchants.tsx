@@ -187,16 +187,10 @@ export default function Merchants() {
   const categories = [
     'Tumu',
     'Veterinary',
-    'Organic Grocery',
-    'Cafe',
-    'Restaurant',
-    'Fashion',
-    'Retail',
-    'Services',
-    'Health & Wellness',
-    'Beauty',
-    'Technology',
-    'Other'
+    'Pet Shop',
+    'Outdoor Sports',
+    'Food & Beverage',
+    'Camping & Tourism'
   ];
 
   useEffect(() => {
