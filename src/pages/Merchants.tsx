@@ -186,6 +186,7 @@ export default function Merchants() {
 
   const categories = [
     'Tumu',
+    'Veterinary',
     'Organic Grocery',
     'Cafe',
     'Restaurant',
