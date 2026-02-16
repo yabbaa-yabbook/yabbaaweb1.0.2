@@ -243,6 +243,24 @@ export const translations = {
       noResults: "No merchants found",
       becomePartner: "Become a Partner Merchant"
     },
+    errors: {
+      pleaseLogin: "Please log in first",
+      connectWallet: "Please connect your wallet",
+      validAmount: "Please enter a valid amount",
+      contractsNotReady: "Contracts are not ready. Please check .env configuration.",
+      loginFailed: "Login failed. Email or password is incorrect.",
+      notAdmin: "This account does not have admin privileges.",
+      insufficientBalance: "Insufficient balance",
+      transactionFailed: "Transaction failed. Please try again."
+    },
+    admin: {
+      title: "Admin Panel",
+      subtitle: "Admin Login",
+      email: "Email",
+      password: "Password",
+      signIn: "Sign In",
+      signingIn: "Signing in..."
+    },
     footer: {
       description: "Green commerce token on Polygon network. Every transaction makes a positive impact.",
       quickLinks: "Quick Links",
@@ -279,7 +297,7 @@ export const translations = {
       subtitle: "Yabbaa Token (YAB), her işlemde çevre projelerini fonlarken blockchain teknolojisiyle yerel işletmeleri güçlendirir. Yerel alışveriş yapın, gezegeni kurtarın.",
       startStaking: "Stake Etmeye Başla",
       launchApp: "Uygulamayı Başlat",
-      readWhitepaper: "Teknik Raporu Okuyun"
+      readWhitepaper: "Whitepaper'ı İnceleyin"
     },
     features: {
       ecoImpact: "Çevre Etkisi",
@@ -507,11 +525,29 @@ export const translations = {
       noResults: "Tüccar bulunamadı",
       becomePartner: "Ortak Tüccar Olun"
     },
+    errors: {
+      pleaseLogin: "Lütfen önce giriş yapın",
+      connectWallet: "Lütfen cüzdanınızı bağlayın",
+      validAmount: "Geçerli bir miktar girin",
+      contractsNotReady: "Kontratlar hazır değil. Lütfen .env yapılandırmasını kontrol edin.",
+      loginFailed: "Giriş başarısız. E-posta veya şifre hatalı.",
+      notAdmin: "Bu hesap admin yetkisine sahip değil.",
+      insufficientBalance: "Yetersiz bakiye",
+      transactionFailed: "İşlem başarısız. Lütfen tekrar deneyin."
+    },
+    admin: {
+      title: "Yönetim Paneli",
+      subtitle: "Yönetici Girişi",
+      email: "E-posta",
+      password: "Şifre",
+      signIn: "Giriş Yap",
+      signingIn: "Giriş yapılıyor..."
+    },
     footer: {
       description: "Polygon ağı üzerinde yeşil ticaret tokeni. Her işlem olumlu bir etki yaratır.",
       quickLinks: "Hızlı Bağlantılar",
       about: "Hakkımızda",
-      whitepaper: "Teknik Rapor",
+      whitepaper: "Whitepaper",
       tokenomics: "Tokenomik",
       roadmap: "Yol Haritası",
       community: "Topluluk",

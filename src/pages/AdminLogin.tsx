@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Shield, Mail, Lock, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { useLanguage } from '../contexts/LanguageContext';
 import { supabase } from '../lib/supabase';
 
 interface AdminLoginProps {
@@ -9,6 +10,7 @@ interface AdminLoginProps {
 
 export default function AdminLogin({ onNavigate }: AdminLoginProps) {
   const { signIn } = useAuth();
+  const { t } = useLanguage();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -21,30 +23,33 @@ export default function AdminLogin({ onNavigate }: AdminLoginProps) {
     setLoading(true);
 
     try {
-      const { error: signInError, data } = await signIn(email, password);
+      const { error: signInError } = await signIn(email, password);
 
       if (signInError) {
-        setError('Giriş başarısız. E-posta veya şifre hatalı.');
+        setError(t('errors.loginFailed'));
         setLoading(false);
         return;
       }
 
-      if (data?.user) {
+      const { data: session } = await supabase.auth.getSession();
+      const userId = session?.session?.user?.id;
+
+      if (userId) {
         const { data: profile } = await supabase
           .from('user_profiles')
           .select('is_admin')
-          .eq('id', data.user.id)
+          .eq('id', userId)
           .maybeSingle();
 
         if (profile?.is_admin) {
           onNavigate('admin');
         } else {
-          setError('Bu hesap admin yetkisine sahip değil.');
+          setError(t('errors.notAdmin'));
           await supabase.auth.signOut();
         }
       }
     } catch (err: any) {
-      setError(err.message || 'Bir hata oluştu');
+      setError(err.message || t('errors.transactionFailed'));
     } finally {
       setLoading(false);
     }
@@ -60,8 +65,8 @@ export default function AdminLogin({ onNavigate }: AdminLoginProps) {
             <div className="absolute inset-0 bg-amber-500/20 rounded-2xl animate-pulse"></div>
             <Shield className="w-10 h-10 text-white relative z-10" />
           </div>
-          <h1 className="text-4xl font-bold text-white mb-2">Admin Paneli</h1>
-          <p className="text-slate-400">Yönetici girişi yapın</p>
+          <h1 className="text-4xl font-bold text-white mb-2">{t('admin.title')}</h1>
+          <p className="text-slate-400">{t('admin.subtitle')}</p>
         </div>
 
         <div className="bg-slate-900/50 backdrop-blur-xl border border-slate-800 rounded-2xl shadow-2xl p-8">
@@ -75,7 +80,7 @@ export default function AdminLogin({ onNavigate }: AdminLoginProps) {
           <form onSubmit={handleSubmit} className="space-y-6">
             <div>
               <label className="block text-sm font-medium text-slate-300 mb-2">
-                Admin E-posta
+                {t('admin.email')}
               </label>
               <div className="relative">
                 <Mail className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-500" />
@@ -92,7 +97,7 @@ export default function AdminLogin({ onNavigate }: AdminLoginProps) {
 
             <div>
               <label className="block text-sm font-medium text-slate-300 mb-2">
-                Şifre
+                {t('admin.password')}
               </label>
               <div className="relative">
                 <Lock className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-slate-500" />
@@ -123,10 +128,10 @@ export default function AdminLogin({ onNavigate }: AdminLoginProps) {
               {loading ? (
                 <div className="flex items-center justify-center gap-2">
                   <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-                  <span>Giriş yapılıyor...</span>
+                  <span>{t('admin.signingIn')}</span>
                 </div>
               ) : (
-                'Admin Girişi Yap'
+                t('admin.signIn')
               )}
             </button>
           </form>

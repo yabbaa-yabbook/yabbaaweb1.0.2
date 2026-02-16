@@ -2,6 +2,7 @@ import { Contract, BrowserProvider, parseUnits, formatUnits } from 'ethers';
 
 const UNISWAP_V2_ROUTER_ADDRESS = '0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D';
 const PANCAKESWAP_ROUTER_ADDRESS = '0x10ED43C718714eb63d5aA57B78B54704E256024E';
+const QUICKSWAP_ROUTER_ADDRESS = '0xa5E0829CaCEd8fFDD4De3c43696c57F7D7A678ff';
 
 const ROUTER_ABI = [
   'function getAmountsOut(uint amountIn, address[] memory path) public view returns (uint[] memory amounts)',
@@ -43,6 +44,13 @@ const COMMON_TOKENS: Record<number, Record<string, string>> = {
     BUSD: '0xe9e7CEA3DedcA5984780Bafc599bD69ADd087D56',
     USDT: '0x55d398326f99059fF775485246999027B3197955',
   },
+  137: {
+    WMATIC: '0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270',
+    USDT: '0xc2132D05D31c914a87C6611C10748AEb04B58e8F',
+    USDC: '0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174',
+    DAI: '0x8f3Cf7ad23Cd3CaDbD9735AFf958023239c6A063',
+    WETH: '0x7ceB23fD6bC0adD59E62ac25578270cFf1b9f619',
+  },
 };
 
 class DEXService {
@@ -51,8 +59,10 @@ class DEXService {
       return UNISWAP_V2_ROUTER_ADDRESS;
     } else if (chainId === 56) {
       return PANCAKESWAP_ROUTER_ADDRESS;
+    } else if (chainId === 137) {
+      return QUICKSWAP_ROUTER_ADDRESS;
     }
-    return UNISWAP_V2_ROUTER_ADDRESS;
+    return QUICKSWAP_ROUTER_ADDRESS;
   }
 
   async getQuote(
@@ -152,10 +162,14 @@ class DEXService {
     const routerAddress = this.getRouterAddress(chainId);
     const router = new Contract(routerAddress, ROUTER_ABI, signer);
 
-    const weth = COMMON_TOKENS[chainId]?.WETH || COMMON_TOKENS[1].WETH;
+    const wrappedToken = chainId === 137
+      ? COMMON_TOKENS[137].WMATIC
+      : chainId === 56
+      ? COMMON_TOKENS[56].WBNB
+      : COMMON_TOKENS[1].WETH;
     const amountInWei = parseUnits(amountIn, 18);
 
-    const amounts = await router.getAmountsOut(amountInWei, [weth, tokenOut]);
+    const amounts = await router.getAmountsOut(amountInWei, [wrappedToken, tokenOut]);
     const amountOutMin = amounts[1] * BigInt(Math.floor((1 - slippage / 100) * 100)) / BigInt(100);
 
     const deadline = Math.floor(Date.now() / 1000) + 60 * 20;
@@ -164,7 +178,7 @@ class DEXService {
     try {
       const tx = await router.swapExactETHForTokens(
         amountOutMin,
-        [weth, tokenOut],
+        [wrappedToken, tokenOut],
         userAddress,
         deadline,
         { value: amountInWei }

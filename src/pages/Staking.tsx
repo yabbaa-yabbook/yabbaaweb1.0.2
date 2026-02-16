@@ -3,6 +3,7 @@ import { Lock, TrendingUp, AlertCircle } from 'lucide-react';
 import { getTokenContract, getStakingContract } from '../lib/contracts';
 import { web3Service } from '../lib/web3';
 import { useAuth } from '../contexts/AuthContext';
+import { useLanguage } from '../contexts/LanguageContext';
 import { createTransaction, updateUserBalance, incrementUserStats } from '../lib/transactions';
 
 interface StakingProps {
@@ -18,6 +19,7 @@ interface LockOption {
 
 export default function Staking({ isDark }: StakingProps) {
   const { user } = useAuth();
+  const { t } = useLanguage();
   const [selectedLock, setSelectedLock] = useState<number>(30);
   const [amount, setAmount] = useState('');
   const [userBalance, setUserBalance] = useState('0');
@@ -83,7 +85,7 @@ export default function Staking({ isDark }: StakingProps) {
 
   const handleStake = async () => {
     if (!user) {
-      setError('Lütfen önce giriş yapın');
+      setError(t('errors.pleaseLogin'));
       return;
     }
 
@@ -95,18 +97,18 @@ export default function Staking({ isDark }: StakingProps) {
     try {
       const walletState = await web3Service.getWalletState();
       if (!walletState?.address) {
-        throw new Error('Lütfen cüzdanınızı bağlayın');
+        throw new Error(t('errors.connectWallet'));
       }
 
       if (!amount || parseFloat(amount) <= 0) {
-        throw new Error('Geçerli bir miktar girin');
+        throw new Error(t('errors.validAmount'));
       }
 
       const tokenContract = getTokenContract();
       const stakingContract = getStakingContract();
 
       if (!tokenContract || !stakingContract) {
-        throw new Error('Kontratlar hazır değil. Lütfen .env yapılandırmasını kontrol edin.');
+        throw new Error(t('errors.contractsNotReady'));
       }
 
       const transaction = await createTransaction({

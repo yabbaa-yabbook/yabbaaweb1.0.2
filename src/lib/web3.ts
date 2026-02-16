@@ -7,6 +7,13 @@ export interface WalletInfo {
   balance: string;
 }
 
+export interface WalletState {
+  address: string | null;
+  chainId?: number;
+  balance?: string;
+  isConnected: boolean;
+}
+
 type AccountsChangedCallback = (accounts: string[]) => void;
 type ChainChangedCallback = () => void;
 
@@ -96,6 +103,28 @@ class Web3Service {
     this.signer = null;
     this.connected = false;
     this.currentAddress = null;
+  }
+
+  async disconnect(): Promise<void> {
+    return this.disconnectWallet();
+  }
+
+  async getWalletState(): Promise<WalletState> {
+    const walletInfo = await this.getWalletInfo();
+
+    if (!walletInfo) {
+      return {
+        address: null,
+        isConnected: false,
+      };
+    }
+
+    return {
+      address: walletInfo.address,
+      chainId: walletInfo.chainId,
+      balance: walletInfo.balance,
+      isConnected: true,
+    };
   }
 
   isConnected(): boolean {
